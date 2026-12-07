@@ -36,6 +36,7 @@ PXY, PZ = holding_cube_half_extents(L, SEP_HOR, SEP_VERT, num_holding_aircraft=2
 ANCHOR = (-50_000.0, 40_000.0, 4_000.0)
 FEAS, INF = GRB.OPTIMAL, GRB.INFEASIBLE
 
+BIG_M = 1e7                          # same as main_v15_holding.py
 ENV = Env(params={"OutputFlag": 0})
 results = []
 
@@ -59,7 +60,7 @@ def solve(points, half_xy, half_z, binaries, active_fn, objective_center=None):
     bins = [m.addVar(vtype=GRB.BINARY) for _ in binaries]
     for b, val in zip(bins, binaries):
         m.addConstr(b == val)
-    add_holding_cube_clearance(m, ANCHOR, pts, half_xy, half_z, active_fn(*bins), "t")
+    add_holding_cube_clearance(m, ANCHOR, pts, half_xy, half_z, active_fn(*bins), "t", big_m=BIG_M)
     if objective_center is not None:  # L1 distance of the single free point to the anchor
         a = m.addVars(3, lb=0)
         for k, (v, c) in enumerate(zip(pts[0], ANCHOR)):
@@ -193,7 +194,7 @@ def main():
     check("corner-sweeping leg that misses the cube is still rejected (by design)",
           leg_status((10 * KM, 40 * KM, 0), (40 * KM, 10 * KM, 0)) == INF)
     try:
-        add_holding_cube_clearance(Model(env=ENV), ANCHOR, [], HXY, HZ, 1, "empty")
+        add_holding_cube_clearance(Model(env=ENV), ANCHOR, [], HXY, HZ, 1, "empty", big_m=BIG_M)
         check("empty point list raises instead of adding a vacuous constraint", False)
     except ValueError:
         check("empty point list raises instead of adding a vacuous constraint", True)

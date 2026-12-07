@@ -352,7 +352,7 @@ def holding_cube_half_extents(racetrack_length_m, sep_hor_m, sep_vert_m, num_hol
     return horizontal_reach_m + sep_hor_m, vertical_reach_m + sep_vert_m
 
 
-def add_holding_cube_clearance(m, center, points, half_xy, half_z, active, name):
+def add_holding_cube_clearance(m, center, points, half_xy, half_z, active, name, big_m):
     """Keep another aircraft out of the no-go box around a hold.
 
     active: acts like an on/off switch. When it is 1 (e.g. the aircraft is
@@ -368,13 +368,13 @@ def add_holding_cube_clearance(m, center, points, half_xy, half_z, active, name)
     half_xy, half_z : box size, from holding_cube_half_extents().
     active  : expression that is 1 when the rule applies and 0 or less when
               it doesn't, e.g. hold_i - arrived_j, or hold_i + hold_j - 1.
+    big_m   : must be larger than any distance between a point and the
+              center plus half_xy, so an unpicked side never binds.
 
     How it works: one yes/no variable per side of the box (east, west, north,
     south, above, below). Picking a side forces every point to be past it.
-    When active is 1, at least one side must be picked.
-
-    Uses indicator constraints instead of big-M: with big-M, Gurobi wrongly
-    called feasible models infeasible here.
+    When active is 1, at least one side must be picked. An unpicked side is
+    switched off by subtracting big_m.
     """
     if not points:
         raise ValueError(f"{name}: need at least one point to keep outside the box")
@@ -383,10 +383,10 @@ def add_holding_cube_clearance(m, center, points, half_xy, half_z, active, name)
     m.addConstr(face.sum() >= active, name=f"{name}_face_or")
     for p, (x_o, y_o, z_o) in enumerate(points):
         tag = f"{name}_p{p}"
-        m.addConstr((face[0] == 1) >> (x_o - x_c >= half_xy), name=f"{tag}_xpos")  # east of box
-        m.addConstr((face[1] == 1) >> (x_c - x_o >= half_xy), name=f"{tag}_xneg")  # west of box
-        m.addConstr((face[2] == 1) >> (y_o - y_c >= half_xy), name=f"{tag}_ypos")  # north of box
-        m.addConstr((face[3] == 1) >> (y_c - y_o >= half_xy), name=f"{tag}_yneg")  # south of box
-        m.addConstr((face[4] == 1) >> (z_o - z_c >= half_z),  name=f"{tag}_zpos")  # above box
-        m.addConstr((face[5] == 1) >> (z_c - z_o >= half_z),  name=f"{tag}_zneg")  # below box
+        m.addConstr(x_o - x_c >= half_xy - big_m * (1 - face[0]), name=f"{tag}_xpos")  # east of box
+        m.addConstr(x_c - x_o >= half_xy - big_m * (1 - face[1]), name=f"{tag}_xneg")  # west of box
+        m.addConstr(y_o - y_c >= half_xy - big_m * (1 - face[2]), name=f"{tag}_ypos")  # north of box
+        m.addConstr(y_c - y_o >= half_xy - big_m * (1 - face[3]), name=f"{tag}_yneg")  # south of box
+        m.addConstr(z_o - z_c >= half_z  - big_m * (1 - face[4]), name=f"{tag}_zpos")  # above box
+        m.addConstr(z_c - z_o >= half_z  - big_m * (1 - face[5]), name=f"{tag}_zneg")  # below box
     return face
