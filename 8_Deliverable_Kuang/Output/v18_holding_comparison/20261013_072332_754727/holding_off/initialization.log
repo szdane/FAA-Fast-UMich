@@ -1,0 +1,62 @@
+
+Gurobi 12.0.3 (win64) logging started Tue Oct 13 07:23:32 2026
+
+Set parameter LogFile to value "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Output\v18_holding_comparison\20261013_072332_754727\holding_off\initialization.log"
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (win64 - Windows 11.0 (22000.2))
+
+CPU model: 12th Gen Intel(R) Core(TM) i7-1260P, instruction set [SSE2|AVX|AVX2]
+Thread count: 12 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  30
+MIPGap  0.01
+NonConvex  0
+Threads  4
+
+Optimize a model with 268 rows, 332 columns and 729 nonzeros
+Model fingerprint: 0x03418c8a
+Model has 136 simple general constraints
+  6 MAX, 28 ABS, 10 OR, 86 INDICATOR, 6 PWL
+Variable types: 298 continuous, 34 integer (34 binary)
+Coefficient statistics:
+  Matrix range     [5e-04, 6e+01]
+  Objective range  [5e-08, 3e+03]
+  Bounds range     [3e-01, 1e+04]
+  RHS range        [1e+00, 2e+05]
+  PWLCon x range   [3e+01, 1e+04]
+  PWLCon y range   [3e-01, 6e-01]
+  GenCon rhs range [1e+02, 2e+05]
+  GenCon coe range [4e-01, 1e+04]
+Presolve added 325 rows and 2174 columns
+Presolve time: 0.07s
+Presolved: 593 rows, 2506 columns, 36720 nonzeros
+Variable types: 2258 continuous, 248 integer (208 binary)
+
+Root relaxation: objective 2.118791e+04, 230 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 21187.9110    0   37          - 21187.9110      -     -    0s
+     0     0 21187.9182    0   49          - 21187.9182      -     -    0s
+     0     0 21281.1329    0   42          - 21281.1329      -     -    0s
+     0     0 21281.1329    0   43          - 21281.1329      -     -    0s
+     0     0 21590.6766    0   42          - 21590.6766      -     -    0s
+     0     0 21590.6766    0   40          - 21590.6766      -     -    0s
+H    0     0                    23353.698028 21590.6766  7.55%     -    0s
+H    0     0                    21676.893979 21590.6766  0.40%     -    0s
+     0     0 21590.8171    0   41 21676.8940 21590.8171  0.40%     -    0s
+
+Cutting planes:
+  Gomory: 6
+  MIR: 17
+  Flow cover: 1
+  Relax-and-lift: 1
+
+Explored 1 nodes (398 simplex iterations) in 0.27 seconds (0.32 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 2: 21676.9 23353.7 
+
+Solve interrupted
+Best objective 2.167689397935e+04, best bound 2.159081712033e+04, gap 0.3971%

@@ -1,0 +1,20 @@
+{
+  "script": "main_v18.2.py",
+  "script_sha256": "622099cc5f7d42924d17a6a599513ceeb488b299661a227d3ab59ff4a6e43fd0",
+  "w1_window_s": [
+    0.0,
+    400.0
+  ],
+  "w1_near_km": 16.0,
+  "w1_far_km": null,
+  "w1_half_width_km": 150.0,
+  "mip_gap_override": 0.02,
+  "script_args": [
+    "--flight-count",
+    "1",
+    "--weather-regions",
+    "1",
+    "--time-limit",
+    "240"
+  ]
+}

@@ -1,0 +1,294 @@
+{
+  "scenario": {
+    "script": "main_v18.4.py",
+    "aircraft": [
+      {
+        "acId": "DAL1120_KMSNtoKDTW",
+        "acType": "B737",
+        "entry_seconds": 0.0,
+        "entry_xyz_m": [
+          -227097.57453668476,
+          121040.69095396076,
+          8229.6
+        ],
+        "star_fix": "RKCTY",
+        "star_xy_m": [
+          -49605.73079223287,
+          52927.93011005286
+        ],
+        "star_altitude_bounds_m": [
+          3352.8,
+          3962.4
+        ]
+      },
+      {
+        "acId": "DAL1655_KPHLtoKDTW",
+        "acType": "B737",
+        "entry_seconds": 485.0,
+        "entry_xyz_m": [
+          216749.78808279178,
+          -168012.09585516236,
+          9144.0
+        ],
+        "star_fix": "BONZZ",
+        "star_xy_m": [
+          46142.52807358472,
+          -51466.65380103916
+        ],
+        "star_altitude_bounds_m": [
+          4572.0,
+          6400.8
+        ]
+      },
+      {
+        "acId": "EDV5018_CYULtoKDTW",
+        "acType": "B737",
+        "entry_seconds": 166.0,
+        "entry_xyz_m": [
+          233181.76295559076,
+          100456.4006662747,
+          8685.908120153596
+        ],
+        "star_fix": "FERRL",
+        "star_xy_m": [
+          61083.18332439517,
+          22950.61515149448
+        ],
+        "star_altitude_bounds_m": [
+          2438.4,
+          3048.0
+        ]
+      }
+    ],
+    "acType": "B737",
+    "mass_fraction": 0.8,
+    "entry_utc": "2023-12-22T08:10:01",
+    "time_step_seconds": 240.0,
+    "horizon_intervals": 15,
+    "weather_enabled": true,
+    "weather_windows_s": [
+      [
+        0.0,
+        1600.0
+      ],
+      [
+        485.0,
+        2085.0
+      ],
+      [
+        166.0,
+        1766.0
+      ]
+    ],
+    "weather_start_s": 0.0,
+    "weather_end_s": 2085.0,
+    "weather_boxes_uv_m": [
+      [
+        16000.0,
+        -300000.0,
+        60000.0,
+        300000.0
+      ],
+      [
+        457943.5945961776,
+        -410844.1594454841,
+        501943.5945961776,
+        189155.8405545159
+      ],
+      [
+        377098.82262658805,
+        -154310.6016642725,
+        421098.82262658805,
+        445689.3983357275
+      ]
+    ],
+    "origin_xy_m": [
+      -227097.57453668476,
+      121040.69095396076
+    ],
+    "basis": [
+      [
+        0.9336155736876558,
+        0.35827637456001654
+      ],
+      [
+        -0.35827637456001654,
+        0.9336155736876558
+      ]
+    ],
+    "clearance_m": 1000.0,
+    "hold_speed_mps": 167.21680765778348,
+    "hold_location_free": true,
+    "hold_altitude_free": true,
+    "entry_holding_allowed": true,
+    "holding_forced": false,
+    "holding_cost_factor": 1.0,
+    "hold_speed_kcas": 210.0,
+    "altitude_floor": true,
+    "max_speed_by_altitude": true,
+    "min_speed_by_altitude": true,
+    "horizontal_separation_m": 152.4,
+    "vertical_separation_m": 30.48,
+    "objective_weights": {
+      "time": 1.0,
+      "distance": 0.1,
+      "fuel": 25.0,
+      "smoothness": 0.0,
+      "vertical": 0.1,
+      "heading": 0.0,
+      "descent": 0.0,
+      "final_altitude": 0.0
+    },
+    "destination_policy": "Optimizer selects any STAR; nearest STAR only defines weather and initial hints.",
+    "star_candidates": {
+      "BONZZ": [
+        46142.52807358472,
+        -51466.65380103916,
+        [
+          6400.8,
+          4572.0
+        ]
+      ],
+      "CRAKN": [
+        34294.702915844755,
+        -59906.92415700512,
+        [
+          7924.8,
+          3657.6000000000004
+        ]
+      ],
+      "FERRL": [
+        61083.18332439517,
+        22950.61515149448,
+        [
+          3048.0,
+          2438.4
+        ]
+      ],
+      "GRAYT": [
+        -20245.277550555606,
+        78144.07870546929,
+        [
+          6705.6,
+          5181.6
+        ]
+      ],
+      "HANBL": [
+        -68361.96391943077,
+        -52488.35061121665,
+        [
+          6400.8,
+          5181.6
+        ]
+      ],
+      "HAYLL": [
+        -78054.77610923126,
+        -26955.90932704771,
+        [
+          3352.8,
+          3352.8
+        ]
+      ],
+      "LAYKS": [
+        -16010.229378328104,
+        71261.1018206709,
+        [
+          3048.0,
+          3048.0
+        ]
+      ],
+      "RKCTY": [
+        -49605.73079223287,
+        52927.93011005286,
+        [
+          3962.4,
+          3352.8
+        ]
+      ]
+    },
+    "timing": "Local grid per flight, with exact shared-clock entry offsets."
+  },
+  "cases": [
+    {
+      "case": "holding_off",
+      "holding_enabled": false,
+      "status": "TIME_LIMIT",
+      "solution_count": 10,
+      "runtime_seconds": 900.1660001277924,
+      "time_limit_seconds": 900.0,
+      "target_mip_gap": 0.02,
+      "quadratic_constraints": 0,
+      "holding_cost_factor": 1.0,
+      "initialization_seconds": 140.65100002288818,
+      "warm_start": [
+        "geometric_incumbent"
+      ],
+      "objective": 186718.40027553192,
+      "objective_bound": 158558.23402640992,
+      "mip_gap": 0.15081623561238378,
+      "flight_count": 3,
+      "weather_regions": 3,
+      "airborne_seconds": 7440.0,
+      "hold_seconds": 0.0,
+      "hold_intervals": 0,
+      "route_distance_km": 1164.6416281554762,
+      "total_distance_km": 1164.6416281554762,
+      "route_fuel_kg": 2487.6198005229508,
+      "hold_fuel_kg": 0.0,
+      "total_fuel_kg": 2487.6198005229508,
+      "total_CO2_kg": 7860.878569652523,
+      "pwl_fuel_kg": 2502.641478218288,
+      "hold_pwl_fuel_kg": 0.0,
+      "holding_objective_before_discount": 0.0,
+      "holding_objective_discount": 0.0,
+      "objective_at_full_holding_cost": 186718.40027553192,
+      "last_arrival_seconds": 3125.0
+    },
+    {
+      "case": "holding_on",
+      "holding_enabled": true,
+      "status": "TIME_LIMIT",
+      "solution_count": 10,
+      "runtime_seconds": 900.2579998970032,
+      "time_limit_seconds": 900.0,
+      "target_mip_gap": 0.02,
+      "quadratic_constraints": 0,
+      "holding_cost_factor": 1.0,
+      "initialization_seconds": 0.0,
+      "warm_start": [
+        "holding_off_incumbent"
+      ],
+      "objective": 185484.150118933,
+      "objective_bound": 154143.87326421356,
+      "mip_gap": 0.1689647165788773,
+      "flight_count": 3,
+      "weather_regions": 3,
+      "airborne_seconds": 7440.0,
+      "hold_seconds": 0.0,
+      "hold_intervals": 0,
+      "route_distance_km": 1157.681664678804,
+      "total_distance_km": 1157.681664678804,
+      "route_fuel_kg": 2463.7967295297562,
+      "hold_fuel_kg": 0.0,
+      "total_fuel_kg": 2463.7967295297562,
+      "total_CO2_kg": 7785.59766531403,
+      "pwl_fuel_kg": 2478.257549608391,
+      "hold_pwl_fuel_kg": 0.0,
+      "holding_objective_before_discount": 0.0,
+      "holding_objective_discount": 0.0,
+      "objective_at_full_holding_cost": 185484.150118933,
+      "last_arrival_seconds": 3125.0
+    }
+  ],
+  "holding_on_minus_off": {
+    "objective": -1234.2501565989223,
+    "airborne_seconds": 0.0,
+    "hold_seconds": 0.0,
+    "total_distance_km": -6.959963476672101,
+    "total_fuel_kg": -23.823070993194506,
+    "total_CO2_kg": -75.2809043384932,
+    "pwl_fuel_kg": -24.383928609896884
+  },
+  "fuel_reduction_percent": 0.9576652745803996,
+  "interpretation": "Feasible incumbent comparison, not a proven optimal saving. Holding ON may choose zero holds. No holds were selected: differences reflect solver incumbents, not demonstrated holding benefits."
+}

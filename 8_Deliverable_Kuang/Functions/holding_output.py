@@ -22,7 +22,8 @@ import numpy as np
 import pandas as pd
 
 from Functions.free_holding import (
-    hold_bounds_xy, overlapping_intervals, position_at, report_free_holding, weather_active, weather_windows,
+    hold_bounds_xy, hold_speed_at, overlapping_intervals, position_at, report_free_holding, weather_active,
+    weather_region_label, weather_windows,
 )
 
 
@@ -43,7 +44,8 @@ def report_aircraft(scenario, aircraft, variables, fuel_table, output):
         {"end_step": k, "start_t": offset + (k - 1) * dt, "end_t": offset + k * dt,
          "x": xyz[0][k].X, "y": xyz[1][k].X, "z": xyz[2][k].X,
          "hold_pwl_fuel_kg": hold_fuel[k].X,
-         "hold_fuel_kg": dt * float(fuel_table.exact(scenario["hold_speed_mps"], xyz[2][k].X, 0))}
+         "hold_m": dt * float(hold_speed_at(scenario, xyz[2][k].X)),
+         "hold_fuel_kg": dt * float(fuel_table.exact(hold_speed_at(scenario, xyz[2][k].X), xyz[2][k].X, 0))}
         for k in range(1, n + 1) if hold[k].X > 0.5
     ]
     pd.DataFrame(interval_rows, columns=[
@@ -59,7 +61,7 @@ def report_aircraft(scenario, aircraft, variables, fuel_table, output):
         "arrival_seconds": offset + float(report.total_seconds),
         "airborne_seconds": float(report.total_seconds), "hold_seconds": float(report.hold_seconds),
         "hold_intervals": len(interval_rows), "route_distance_km": route_distance / 1000,
-        "total_distance_km": (route_distance + report.hold_seconds * scenario["hold_speed_mps"]) / 1000,
+        "total_distance_km": (route_distance + sum(row["hold_m"] for row in interval_rows)) / 1000,
         "route_fuel_kg": float(report.route_fuel_kg), "hold_fuel_kg": float(report.hold_fuel_kg),
         "total_fuel_kg": float(report.total_fuel_kg), "total_CO2_kg": float(report.total_CO2_g / 1000),
         "pwl_fuel_kg": sum(v.X for v in route_fuel.values()) + sum(v.X for v in hold_fuel.values()),
@@ -143,7 +145,7 @@ def write_case_output(model, scenario, variables, fuel_table, output, holding_en
     weights = scenario["objective_weights"]
     holding_cost = (
         weights["time"] * result["hold_seconds"]
-        + weights["distance"] * scenario["hold_speed_mps"] * result["hold_seconds"]
+        + weights["distance"] * 1000 * (result["total_distance_km"] - result["route_distance_km"])
         + weights["fuel"] * result["hold_pwl_fuel_kg"])
     result["holding_objective_before_discount"] = holding_cost
     result["holding_objective_discount"] = (1 - scenario["holding_cost_factor"]) * holding_cost
@@ -179,16 +181,17 @@ def plot_comparison(scenario, schedules, output, aircraft_weather_regions=None):
             region = aircraft_weather_regions.get(aircraft["acId"])
             if not isinstance(region, int) or not 0 <= region < len(windows):
                 raise ValueError(f"Missing or invalid plot weather region for {aircraft['acId']}.")
-    figure, axes = plt.subplots(1, 2, figsize=(14, 6), sharex=True, sharey=True)
+    figure, axes = plt.subplots(1, len(schedules), figsize=(7 * len(schedules), 6), sharex=True, sharey=True,
+                                squeeze=False)
+    axes = axes[0]
     origin, basis = np.asarray(scenario["origin_xy_m"]), np.asarray(scenario["basis"])
     for axis, (name, flight_schedules) in zip(axes, schedules.items()):
         for region, (u0, v0, u1, v1) in enumerate(scenario["weather_boxes_uv_m"]):
             polygon = np.array([[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) @ basis.T + origin
-            start, end = windows[region]
             axis.add_patch(Polygon(polygon / 1000, facecolor="mistyrose", edgecolor="firebrick",
-                                   label=f"W{region + 1}: {start:g}-{end:g} s" if scenario["weather_enabled"]
-                                   else f"W{region + 1}: disabled"))
-            axis.annotate(f"W{region + 1}", polygon.mean(axis=0) / 1000, color="firebrick")
+                                   label=weather_region_label(scenario, region, windows[region])))
+            if "weather_label" not in scenario:
+                axis.annotate(f"W{region + 1}", polygon.mean(axis=0) / 1000, color="firebrick")
         for index, (aircraft, data) in enumerate(zip(scenario["aircraft"], flight_schedules)):
             color = f"C{index}"
             labels = set()
@@ -234,7 +237,8 @@ def plot_comparison(scenario, schedules, output, aircraft_weather_regions=None):
         axis.set_aspect("equal", adjustable="box")
         axis.grid(alpha=0.3)
         axis.legend(fontsize=8)
-    figure.suptitle("Same traffic and weather; only holding availability changes. Times since first entry."
+    figure.suptitle(("Same traffic and weather; only holding availability changes. " if len(schedules) > 1 else "")
+                   + "Times since first entry."
                    + ("\nSolid = corresponding weather active; dashed = corresponding weather inactive."
                       if aircraft_weather_regions is not None else ""))
     figure.tight_layout()
@@ -270,11 +274,13 @@ def animation_track(data, hold_tracks):
     return track, holds
 
 
-def animate_comparison(output, frame_step_seconds=10.0, fps=8, dpi=100):
+def animate_comparison(output, frame_step_seconds=10.0, fps=8, dpi=100, altitude_panels=False):
     """Write comparison.gif from saved OFF/ON results, without running optimization.
 
     Transit is interpolated between waypoints; holds use saved racetrack samples.
     Weather shading uses each region's instantaneous [start, end) active window.
+    altitude_panels adds an animated altitude-against-time chart to the right of
+    each map and writes comparison_altitude.gif instead.
     """
     if not np.isfinite(frame_step_seconds) or frame_step_seconds <= 0 or fps <= 0 or dpi <= 0:
         raise ValueError("Animation frame step, FPS and DPI must be positive.")
@@ -286,21 +292,33 @@ def animate_comparison(output, frame_step_seconds=10.0, fps=8, dpi=100):
         (np.array([[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) @ basis.T + origin) / 1000
         for u0, v0, u1, v1 in scenario["weather_boxes_uv_m"]
     ]
-    cases = {}
+    cases, altitudes = {}, {}
     for case in ("holding_off", "holding_on"):
-        flights = []
+        if not (output / case).is_dir():
+            continue
+        flights, profiles = [], []
         for aircraft in scenario["aircraft"]:
             folder = output / case / aircraft["acId"]
-            track, holds = animation_track(
-                pd.read_csv(folder / "df_wide.csv"), pd.read_csv(folder / "hold_tracks.csv"))
+            data = pd.read_csv(folder / "df_wide.csv")
+            track, holds = animation_track(data, pd.read_csv(folder / "hold_tracks.csv"))
             flights.append((aircraft["acId"].split("_")[0], track, holds))
+            # Waypoint times and altitudes in thousands of feet, up to arrival.
+            profiles.append(data.loc[data.t <= track[-1, 0], ["t", "f1_z"]].to_numpy() / [1, 304.8])
         cases[case] = flights
+        altitudes[case] = profiles
     end_time = max(track[-1, 0] for flights in cases.values() for _, track, _ in flights)
     times = np.r_[np.arange(0, end_time, frame_step_seconds), end_time]
     coordinates = np.vstack(polygons + [track[:, 1:] / 1000
                                         for flights in cases.values() for _, track, _ in flights])
     lower, upper = coordinates.min(axis=0) - 25, coordinates.max(axis=0) + 25
-    figure, axes = plt.subplots(1, 2, figsize=(14, 7), sharex=True, sharey=True)
+    count = len(cases)
+    if altitude_panels:
+        figure, all_axes = plt.subplots(1, 2 * count, figsize=(10.5 * count, 7),
+                                        gridspec_kw={"width_ratios": [3, 2] * count})
+        axes, altitude_axes = all_axes[::2], all_axes[1::2]
+    else:
+        figure, axes = plt.subplots(1, count, figsize=(7 * count, 7), sharex=True, sharey=True, squeeze=False)
+        axes = axes[0]
     panels = []
     for axis, (case, flights) in zip(axes, cases.items()):
         patches, labels, artists = [], [], []
@@ -325,20 +343,39 @@ def animate_comparison(output, frame_step_seconds=10.0, fps=8, dpi=100):
         axis.grid(alpha=0.2)
         axis.legend(loc="upper right", fontsize=8)
         panels.append((patches, labels, artists, status))
+    altitude_artists = []
+    if altitude_panels:
+        ceiling = 1.05 * max(profile[:, 1].max() for profiles in altitudes.values() for profile in profiles)
+        for axis, (case, flights) in zip(altitude_axes, cases.items()):
+            artists = []
+            for i, (name, _, _) in enumerate(flights):
+                line, = axis.plot([], [], color=f"C{i}", linewidth=1.8, label=name)
+                marker, = axis.plot([], [], color=f"C{i}", marker="o", markersize=8,
+                                    markeredgecolor="white", linestyle="none", zorder=5)
+                artists.append((line, marker))
+            axis.set(title=case.replace("_", " ").upper() + " altitude", xlabel="Time since first entry (s)",
+                     ylabel="Altitude (1,000 ft)", xlim=(0, 1.03 * end_time), ylim=(0, ceiling))
+            axis.grid(alpha=0.2)
+            axis.legend(loc="lower left", fontsize=8)
+            altitude_artists.append(artists)
     clock = figure.suptitle("")
     figure.text(0.5, 0.06, "Pink fill = ACTIVE weather   |   Dashed outline = INACTIVE footprint\n"
                 "Trails show past movement; HOLD follows the saved circuit; stars mark destination fixes.",
                 ha="center", fontsize=10)
-    figure.subplots_adjust(top=0.85, bottom=0.16, left=0.06, right=0.98, wspace=0.12)
+    if altitude_panels:
+        figure.subplots_adjust(top=0.85, bottom=0.23, left=0.04, right=0.99, wspace=0.22)
+    else:
+        figure.subplots_adjust(top=0.85, bottom=0.16, left=0.06, right=0.98, wspace=0.12)
     holding_cost_factor = scenario.get("holding_cost_factor")
     factor_label = (
         f"holding cost factor {holding_cost_factor:g}"
         if holding_cost_factor is not None
         else "holding cost factor not recorded"
     )
+    case_label = " vs ".join(case.split("_")[1].upper() for case in cases)
 
     def draw_frame(time_s):
-        clock.set_text(f"Holding OFF vs ON | {time_s:g} s since first entry\n"
+        clock.set_text(f"Holding {case_label} | {time_s:g} s since first entry\n"
                        f"Weather and aircraft shown on the same clock | {factor_label}")
         for flights, (patches, labels, artists, status) in zip(cases.values(), panels):
             for region, ((start, end), patch, label) in enumerate(zip(windows, patches, labels)):
@@ -348,7 +385,8 @@ def animate_comparison(output, frame_step_seconds=10.0, fps=8, dpi=100):
                 patch.set_linestyle("-" if active else "--")
                 label.set_color("firebrick" if active else "0.5")
                 state = "ACTIVE" if active else "inactive"
-                label.set_text(f"W{region + 1}: {start:g}-{end:g} s\n{state}")
+                if "weather_label" not in scenario:
+                    label.set_text(f"W{region + 1}: {start:g}-{end:g} s\n{state}")
             statuses = []
             for (name, track, holds), (trail, marker, annotation) in zip(flights, artists):
                 entered = time_s >= track[0, 0]
@@ -370,9 +408,21 @@ def animate_comparison(output, frame_step_seconds=10.0, fps=8, dpi=100):
                 annotation.set_text(name + (" HOLD" if holding else ""))
                 statuses.append(f"{name}: {state}")
             status.set_text("\n".join(statuses))
+        for profiles, artists in zip(altitudes.values(), altitude_artists):
+            for profile, (line, marker) in zip(profiles, artists):
+                entered = time_s >= profile[0, 0]
+                marker.set_visible(entered)
+                if not entered:
+                    line.set_data([], [])
+                    continue
+                now = min(time_s, profile[-1, 0])
+                current = np.interp(now, profile[:, 0], profile[:, 1])
+                past = profile[profile[:, 0] <= now]
+                line.set_data(np.r_[past[:, 0], now], np.r_[past[:, 1], current])
+                marker.set_data([now], [current])
         return []
 
-    destination = output / "comparison.gif"
+    destination = output / ("comparison_altitude.gif" if altitude_panels else "comparison.gif")
     try:
         animation = FuncAnimation(figure, draw_frame, frames=times, interval=1000 / fps, repeat=True)
         animation.save(str(destination), writer="pillow", fps=fps, dpi=dpi)
@@ -386,6 +436,16 @@ def write_comparison_output(scenario, results, schedules, output):
     comparison.to_csv(output / "comparison.csv", index=False)
     pd.concat([pd.read_csv(output / case / "aircraft_summary.csv").assign(case=case)
                for case in schedules], ignore_index=True).to_csv(output / "aircraft_comparison.csv", index=False)
+    columns = ["case", "status", "mip_gap", "airborne_seconds", "hold_seconds",
+               "total_distance_km", "total_fuel_kg", "objective"]
+    if len(results) == 1:
+        # One case only: there are no OFF/ON differences to report.
+        (output / "comparison.json").write_text(
+            json.dumps({"scenario": scenario, "cases": results}, indent=2), encoding="utf-8")
+        plot_comparison(scenario, schedules, output)
+        print(f"\n=== {results[0]['case'].upper()} ONLY ===")
+        print(comparison[columns].to_string(index=False))
+        return
     off, on = results
     metrics = ["objective", "airborne_seconds", "hold_seconds", "total_distance_km",
                "total_fuel_kg", "total_CO2_kg", "pwl_fuel_kg"]
@@ -404,8 +464,7 @@ def write_comparison_output(scenario, results, schedules, output):
     (output / "comparison.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     plot_comparison(scenario, schedules, output)
     print("\n=== PAIRED COMPARISON ===")
-    print(comparison[["case", "status", "mip_gap", "airborne_seconds", "hold_seconds",
-                      "total_distance_km", "total_fuel_kg", "objective"]].to_string(index=False))
+    print(comparison[columns].to_string(index=False))
     print(f"\nHolding ON minus OFF: fuel {deltas['total_fuel_kg']:+.2f} kg; "
           f"airborne time {deltas['airborne_seconds']:+.0f} s; distance {deltas['total_distance_km']:+.2f} km.")
     print(summary["interpretation"])
