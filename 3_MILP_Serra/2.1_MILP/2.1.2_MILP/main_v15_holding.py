@@ -19,6 +19,9 @@ WHAT CHANGED VS main_v15.py (search for "HOLDING" to find each change):
   capsule_geometry_slope_holding.py.
   5. m.Params.NumericFocus = 3: without it Gurobi wrongly says the model is
      infeasible. See the comment where it is set.
+  6. Hold boxes must not overlap CWAM's infeasible weather cells, checked
+     against every 5-min weather snapshot during the hold (weather_cells.py,
+     uses 5_Weather/cwam_weather.py and downloads radar data).
 
 UNITS: metres, seconds, and metres per step throughout. Feet, knots and
 nautical miles only appear in the conversion constants in 1.1.
@@ -44,6 +47,8 @@ INPUT_DIR = Path(os.environ.get("FAA_INPUT_DIR", KUANG_DIR / "Input"))
 
 from capsule_geometry_slope_holding import (
     racetrack_dimensions, holding_cube_half_extents, add_holding_cube_clearance)
+from weather_cells import (
+    load_weather_frames, cell_to_xy_box, cells_during, add_hold_weather_clearance)
 from Functions.fuel_model import *
 from Functions.fuel_emission_analysis_main import analyze_optimized_trajectory_xyz
 from Functions.utilities import (
@@ -124,6 +129,18 @@ HOLD_CUBE_HALF_XY_M, HOLD_CUBE_HALF_Z_M = holding_cube_half_extents(
 HOLD_PAIR_HALF_XY_M, HOLD_PAIR_HALF_Z_M = holding_cube_half_extents(
     HOLD_LENGTH_M, SEP_HOR_M, SEP_VERT_M, num_holding_aircraft=2)  # both aircraft hold
 
+# HOLDING + WEATHER: hold boxes must not overlap CWAM's infeasible weather
+# cells. Same CWAM settings as milp_multiple_Debug.py. Loading downloads radar
+# data, so set HOLD_WEATHER_ENABLED = False to run without it.
+HOLD_WEATHER_ENABLED = True
+WEATHER_STEP_MINUTES = 5
+CWAM_OPTIONS = {
+    "radius_km": 300,
+    "cell_size_km": 16,
+    "mask_probability_threshold": 0.6,
+    "missing_data_policy": "infeasible",
+}
+
 ## 1.2. Define STAR fixes — projected to (x, y) metres from DTW, altitude in metres
 script_dir = Path(__file__).parent
 star_fixes_xyz, x_vals, y_vals, z_vals_max, z_vals_min = load_star_fixes_xyz(
@@ -154,6 +171,16 @@ flights, GRID_EPOCH_UTC = load_flights_utc_xyz(
 N_steps, max_entry_k = compute_time_grid(flights, N_STEPS_HORIZON)
 _epoch_end_utc = GRID_EPOCH_UTC + pd.Timedelta(seconds=(N_steps - 1) * TIMESTEP_DT)
 N_flights = len(flights)
+
+## 1.5b. HOLDING + WEATHER: load CWAM's infeasible cells for the whole time
+## grid and convert each one to an x/y box in metres.
+weather_frames_xy = []
+if HOLDING_ENABLED and HOLD_WEATHER_ENABLED:
+    weather_frames_xy = [
+        (stamp, tuple(cell_to_xy_box(cell, DTW_LAT0, DTW_LON0) for cell in cells))
+        for stamp, cells in load_weather_frames(
+            GRID_EPOCH_UTC.to_pydatetime(), _epoch_end_utc.to_pydatetime(), apt_code="DTW",
+            step_minutes=WEATHER_STEP_MINUTES, cwam_options=CWAM_OPTIONS)]
 
 ## 1.6. Print problem setup summary
 print(" === PROBLEM SETUP ===")
@@ -280,10 +307,10 @@ for i in range(N_flights):
             # HOLDING: next to a hold, the change-of-direction math compares a
             # real leg with a zero-length one, which means nothing. So skip the
             # turn penalty on any step next to a hold (as in v18.1).
-            hold_transition = m.addVar(vtype=GRB.BINARY, name=f"hold_transition_{i}_{k}")
-            m.addGenConstrOr(hold_transition, [hold[i,k], hold[i,k-1]])
-            m.addGenConstrIndicator(hold_transition, 0, accel_cost[i,k] == u_dd_x[i,k] + u_dd_y[i,k]) # Heading-rate penalty (m/step)
-            m.addGenConstrIndicator(hold_transition, 1, accel_cost[i,k] == 0)
+            # accel_cost is minimized and >= 0, so it settles at the penalty,
+            # or at 0 when the big-M term switches the lower bound off.
+            m.addConstr(accel_cost[i,k] >= u_dd_x[i,k] + u_dd_y[i,k] - BIG_M * (hold[i,k] + hold[i,k-1]),
+                        f"accel_cost_{i}_{k}") # Heading-rate penalty (m/step)
             obj += w_accel * accel_cost[i,k] # Heading-rate penalty (m/step)
 
 m.setObjective(obj, GRB.MINIMIZE)
@@ -319,9 +346,11 @@ for i in range(N_flights):
     # (2) After entry: fix_reached is monotone (0→1); position freezes once reached
     for k in range(k_entry + 2, N_steps):
         m.addConstr(fix_reached[i, k] >= fix_reached[i, k-1], f"fix_reached_monotone_{i}_{k}")
-        m.addConstr((fix_reached[i, k] == 1) >> (f_x[i][k] == f_x[i][N_steps-1]))
-        m.addConstr((fix_reached[i, k] == 1) >> (f_y[i][k] == f_y[i][N_steps-1]))
-        m.addConstr((fix_reached[i, k] == 1) >> (f_z[i][k] == f_z[i][N_steps-1]))
+        # Once reached, the position equals the STAR fix (k = N_steps-1).
+        # Each "==" is written as two big-M inequalities.
+        for f in (f_x[i], f_y[i], f_z[i]):
+            m.addConstr(f[k] - f[N_steps-1] <=  BIG_M * (1 - fix_reached[i, k]))
+            m.addConstr(f[k] - f[N_steps-1] >= -BIG_M * (1 - fix_reached[i, k]))
 
     # (3) Encode 0→1 transition for k_arrive computation
     for k in range(k_entry + 1, N_steps):
@@ -422,9 +451,10 @@ for i in range(N_flights):
         m.addConstr(hold[i, k] + fix_reached[i, k] <= 1, f"hold_not_arrived_{i}_{k}")
         # A lap ends where it started: waypoint k = waypoint k-1.
         # The holding cube below depends on this.
-        m.addConstr((hold[i, k] == 1) >> (f_x[i][k] == f_x[i][k-1]), f"hold_closed_x_{i}_{k}")
-        m.addConstr((hold[i, k] == 1) >> (f_y[i][k] == f_y[i][k-1]), f"hold_closed_y_{i}_{k}")
-        m.addConstr((hold[i, k] == 1) >> (f_z[i][k] == f_z[i][k-1]), f"hold_closed_z_{i}_{k}")
+        # Each "==" is written as two big-M inequalities.
+        for axis, f in zip("xyz", (f_x[i], f_y[i], f_z[i])):
+            m.addConstr(f[k] - f[k-1] <=  BIG_M * (1 - hold[i, k]), f"hold_closed_{axis}_hi_{i}_{k}")
+            m.addConstr(f[k] - f[k-1] >= -BIG_M * (1 - hold[i, k]), f"hold_closed_{axis}_lo_{i}_{k}")
 
 # ix) HOLDING CUBE: keep other aircraft's legs out of a hold's box.
 # This is on top of the normal separation box in (v), not instead of it.
@@ -465,7 +495,7 @@ for k in range(1, N_steps):
                 points=leg,                                       # j's leg during this step
                 half_xy=HOLD_CUBE_HALF_XY_M, half_z=HOLD_CUBE_HALF_Z_M,
                 active=hold[i, k] - fix_reached[j, k-1],   # k-1: see "Details" above
-                name=f"holdcube_{i}_{j}_{k}")
+                name=f"holdcube_{i}_{j}_{k}", big_m=BIG_M)
 
 # x) DOUBLE HOLDING CUBE: two aircraft holding during the same step.
 # (ix) only keeps j's anchor out of i's box, but j is flying its own lap too,
@@ -485,7 +515,20 @@ for k in range(1, N_steps):
                 points=[(f_x[j][k-1], f_y[j][k-1], f_z[j][k-1])],   # j's anchor
                 half_xy=HOLD_PAIR_HALF_XY_M, half_z=HOLD_PAIR_HALF_Z_M,
                 active=hold[i, k] + hold[j, k] - 1,
-                name=f"holdpair_{i}_{j}_{k}")
+                name=f"holdpair_{i}_{j}_{k}", big_m=BIG_M)
+
+# xi) HOLD BOX vs WEATHER: while i holds during step (k-1 -> k), its hold box
+# must not overlap any cell that is infeasible at any time during that step.
+if weather_frames_xy:
+    for i in range(N_flights):
+        for k in range(int(flights.iloc[i]['flight_entry_timestep']) + 1, N_steps):
+            step_start = GRID_EPOCH_UTC + pd.Timedelta(seconds=(k - 1) * TIMESTEP_DT)
+            add_hold_weather_clearance(
+                m, (f_x[i][k-1], f_y[i][k-1]),
+                cells_during(weather_frames_xy, step_start.to_pydatetime(),
+                             (step_start + pd.Timedelta(seconds=TIMESTEP_DT)).to_pydatetime(),
+                             WEATHER_STEP_MINUTES),
+                HOLD_CUBE_HALF_XY_M, hold[i, k], name=f"holdwx_{i}_{k}", big_m=BIG_M)
 
 #print("Constraints created...")
 
