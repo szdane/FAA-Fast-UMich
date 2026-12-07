@@ -1,0 +1,7 @@
+{
+  "script": "main_v18.3.py",
+  "script_sha256": "6de8ec3de8bb6a335985f80cba1c503da737147ea00acf7cdd14f645715d0d28",
+  "weather_csv": "D:\\Folder\\3. Files\\U-M\\Year 2\\Semester 1\\U-M Lessons\\FAA FAST Project\\FAA-Fast-UMich\\8_Deliverable_Kuang\\Experiments\\v183_dynamic_weather\\DTW_20260903T1900Z_FL110_synthetic_NE_5km_per_5min_infeas.csv",
+  "start_seconds": 600.0,
+  "script_args": []
+}

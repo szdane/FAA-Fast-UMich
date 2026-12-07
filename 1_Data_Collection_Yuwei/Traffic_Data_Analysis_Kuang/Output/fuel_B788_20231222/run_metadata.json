@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-07T12:09:47.158876+00:00",
+  "input": "D:\\Folder\\3. Files\\U-M\\Year 2\\Semester 1\\U-M Lessons\\FAA FAST Project\\FAA-Fast-UMich\\1_Data_Collection_Yuwei\\Traffic_Data_Analysis_Kuang\\Output\\filtered_rows_ZOB_20231222.csv",
+  "source_sha256": "e35ddf1f051f4dddd27ceeea8536fec4cdfdf4e3ba6afe0ed853ae591eb31ca7",
+  "date": "2023-12-22",
+  "timezone": "America/Detroit",
+  "aircraft": "b788",
+  "engine": "Trent 1000-E2",
+  "mass_fraction": 0.8,
+  "initial_mass_kg": 182400.0,
+  "ceiling_ft": 42979.00262467191,
+  "minimum_enroute_speed_kt": 100,
+  "maximum_input_speed_kt": 650,
+  "versions": {
+    "openap": "2.4",
+    "numpy": "2.0.2",
+    "pandas": "2.3.3",
+    "scipy": "1.13.1"
+  },
+  "flight_count": 5665,
+  "observation_count": 1285937,
+  "day_fuel_kg": 21295766.63998605,
+  "full_record_fuel_kg": 21530159.393372543,
+  "modeled_seconds": 15405969.628999999,
+  "excluded_seconds": 189588.71999999997,
+  "day_modeled_seconds": 15244288.878999999,
+  "day_excluded_seconds": 189109.21999999997,
+  "interval_status_counts": {
+    "first_observation": 5665,
+    "modeled": 1267402,
+    "excluded_speed_endpoint": 12660,
+    "excluded_gap_over_120s": 210
+  },
+  "state_flag_counts": {
+    "invalid_reported_speed": 365,
+    "below_100kt_outside_B788_enroute_model": 10116,
+    "above_B788_ceiling_extrapolation": 36748
+  },
+  "flights_without_modeled_intervals": 10,
+  "pilot_timing": {
+    "flights": 3,
+    "observations": 559,
+    "compute_seconds": 0.09214379999999522,
+    "processing_seconds": 0.11164159999999868,
+    "estimated_all_flights_compute_seconds": 211.96980633379937,
+    "estimated_remaining_processing_seconds": 256.7113712429308
+  },
+  "actual_compute_seconds": 218.80278999999967,
+  "actual_processing_seconds": 256.8106111,
+  "total_seconds": 306.58730579999997,
+  "method": "Right-endpoint OpenAP enroute flow times preceding dt; decreasing mass; first dt=0.",
+  "assumptions": [
+    "Every aircraft is B788 at 0.8 MTOW at its first recorded point.",
+    "Ground speed approximates TAS; no wind correction; ISA; clean configuration; acceleration=0.",
+    "All reported tracks are retained, including tracks outside the ARTCC contours.",
+    "No time extrapolation; intervals >120 s or touching speeds outside [100,650] kt are excluded, not zero burn.",
+    "Below 100 kt the airborne model is inappropriate; no taxi fuel is invented.",
+    "Above the B788 ceiling, states are flagged what-if model extrapolations.",
+    "Mass is reduced only by modeled fuel, so mass after missing intervals is uncertain.",
+    "Daily fuel excludes other dates; full-record histories include every date in this input.",
+    "These are modeled observed-segment totals, not measured or whole-journey consumption."
+  ]
+}

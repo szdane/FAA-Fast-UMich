@@ -1,0 +1,157 @@
+{
+  "scenario": {
+    "aircraft": [
+      {
+        "acId": "DAL1120_KMSNtoKDTW",
+        "acType": "B737",
+        "entry_seconds": 0.0,
+        "entry_xyz_m": [
+          -227097.57453668476,
+          121040.69095396076,
+          8229.6
+        ],
+        "star_fix": "RKCTY",
+        "star_xy_m": [
+          -49605.73079223287,
+          52927.93011005286
+        ],
+        "star_altitude_bounds_m": [
+          3352.8,
+          3962.4
+        ]
+      }
+    ],
+    "acType": "B737",
+    "mass_fraction": 0.8,
+    "entry_utc": "2023-12-22T08:10:01",
+    "time_step_seconds": 400.0,
+    "horizon_intervals": 6,
+    "weather_enabled": true,
+    "weather_start_s": 400.0,
+    "weather_end_s": 800.0,
+    "weather_boxes_uv_m": [
+      [
+        47528.08563469625,
+        -70000.0,
+        161595.49115796725,
+        70000.0
+      ]
+    ],
+    "origin_xy_m": [
+      -227097.57453668476,
+      121040.69095396076
+    ],
+    "basis": [
+      [
+        0.9336155736876558,
+        0.35827637456001654
+      ],
+      [
+        -0.35827637456001654,
+        0.9336155736876558
+      ]
+    ],
+    "clearance_m": 1000.0,
+    "hold_speed_mps": 108.03333333333333,
+    "hold_location_free": true,
+    "hold_altitude_free": true,
+    "entry_holding_allowed": true,
+    "holding_forced": false,
+    "objective_weights": {
+      "time": 1.0,
+      "distance": 0.1,
+      "fuel": 25.0,
+      "smoothness": 5e-07,
+      "vertical": 0.1,
+      "heading": 0.002
+    },
+    "holding_cost_factor": 0.75,
+    "horizontal_separation_m": 152.4,
+    "vertical_separation_m": 30.48,
+    "timing": "Shared seconds after first entry; each flight retains its exact entry offset."
+  },
+  "cases": [
+    {
+      "case": "holding_off",
+      "holding_enabled": false,
+      "status": "TIME_LIMIT",
+      "solution_count": 10,
+      "runtime_seconds": 60.062000036239624,
+      "time_limit_seconds": 60.0,
+      "target_mip_gap": 0.01,
+      "quadratic_constraints": 0,
+      "holding_cost_factor": 0.75,
+      "initialization_seconds": 0.628000020980835,
+      "warm_start": [
+        "geometric_incumbent"
+      ],
+      "objective": 36700.06665901003,
+      "objective_bound": 35310.49896465283,
+      "mip_gap": 0.03786281118418782,
+      "flight_count": 1,
+      "weather_regions": 1,
+      "airborne_seconds": 2000.0,
+      "hold_seconds": 0.0,
+      "hold_intervals": 0,
+      "route_distance_km": 213.98144293426537,
+      "total_distance_km": 213.98144293426537,
+      "route_fuel_kg": 514.5383912949785,
+      "hold_fuel_kg": 0.0,
+      "total_fuel_kg": 514.5383912949785,
+      "total_CO2_kg": 1625.9413164921318,
+      "pwl_fuel_kg": 517.3491488088982,
+      "hold_pwl_fuel_kg": 0.0,
+      "holding_objective_before_discount": 0.0,
+      "holding_objective_discount": 0.0,
+      "objective_at_full_holding_cost": 36700.06665901003,
+      "last_arrival_seconds": 2000.0
+    },
+    {
+      "case": "holding_on",
+      "holding_enabled": true,
+      "status": "TIME_LIMIT",
+      "solution_count": 10,
+      "runtime_seconds": 60.03399991989136,
+      "time_limit_seconds": 60.0,
+      "target_mip_gap": 0.01,
+      "quadratic_constraints": 0,
+      "holding_cost_factor": 0.75,
+      "initialization_seconds": 0.45800018310546875,
+      "warm_start": [
+        "geometric_incumbent",
+        "holding_off_incumbent"
+      ],
+      "objective": 35758.068719491275,
+      "objective_bound": 35290.232373158695,
+      "mip_gap": 0.013083378467740589,
+      "flight_count": 1,
+      "weather_regions": 1,
+      "airborne_seconds": 2000.0,
+      "hold_seconds": 400.0,
+      "hold_intervals": 1,
+      "route_distance_km": 191.25309286280967,
+      "total_distance_km": 234.466426196143,
+      "route_fuel_kg": 320.05866805835524,
+      "hold_fuel_kg": 169.8617502776272,
+      "total_fuel_kg": 489.92041833598245,
+      "total_CO2_kg": 1548.1485219417045,
+      "pwl_fuel_kg": 493.29485388558294,
+      "hold_pwl_fuel_kg": 169.8617502776272,
+      "holding_objective_before_discount": 8967.877090274014,
+      "holding_objective_discount": 2241.9692725685036,
+      "objective_at_full_holding_cost": 38000.03799205978,
+      "last_arrival_seconds": 2000.0
+    }
+  ],
+  "holding_on_minus_off": {
+    "objective": -941.9979395187547,
+    "airborne_seconds": 0.0,
+    "hold_seconds": 400.0,
+    "total_distance_km": 20.48498326187763,
+    "total_fuel_kg": -24.617972958996063,
+    "total_CO2_kg": -77.79279455042729,
+    "pwl_fuel_kg": -24.054294923315297
+  },
+  "fuel_reduction_percent": 4.784477383123562,
+  "interpretation": "Feasible incumbent comparison, not a proven optimal saving. Holding ON may choose zero holds. Holding objective costs are scaled; reported physical time, distance, fuel and emissions are not."
+}

@@ -1,0 +1,91 @@
+
+Gurobi 12.0.3 (win64) logging started Sun Dec  6 13:06:31 2026
+
+Set parameter LogFile to value "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\v182_alt_final_test\smoke_one_flight_30s\w_alt_final_1\holding_on\solver.log"
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (win64 - Windows 11.0 (22000.2))
+
+CPU model: 12th Gen Intel(R) Core(TM) i7-1260P, instruction set [SSE2|AVX|AVX2]
+Thread count: 12 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  30
+MIPGap  0.01
+NonConvex  0
+Threads  4
+
+Optimize a model with 3649 rows, 16270 columns and 80045 nonzeros
+Model fingerprint: 0xb4d539f2
+Model has 92 simple general constraints
+  6 MAX, 18 ABS, 62 INDICATOR, 6 PWL
+Variable types: 3550 continuous, 12720 integer (12719 binary)
+Coefficient statistics:
+  Matrix range     [5e-04, 1e+07]
+  Objective range  [1e-01, 4e+03]
+  Bounds range     [3e-01, 1e+04]
+  RHS range        [1e+00, 2e+05]
+  PWLCon x range   [3e+01, 1e+04]
+  PWLCon y range   [3e-01, 6e-01]
+  GenCon rhs range [4e+04, 2e+05]
+  GenCon coe range [4e-01, 1e+04]
+
+Loaded user MIP start with objective 39868.8
+MIP start from previous solve produced solution with objective 39560.8 (0.14s)
+MIP start from previous solve produced solution with objective 39551.1 (0.15s)
+Loaded MIP start from previous solve with objective 39551.1
+
+Presolve added 270 rows and 1691 columns
+Presolve time: 0.52s
+Presolved: 3919 rows, 17961 columns, 112303 nonzeros
+Variable types: 5029 continuous, 12932 integer (12896 binary)
+Deterministic concurrent LP optimizer: primal and dual simplex
+Showing primal log only...
+
+Concurrent spin time: 0.01s
+
+Solved with dual simplex
+
+Root relaxation: objective 2.938714e+04, 800 iterations, 0.15 seconds (0.11 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 29387.1405    0   50 39551.0541 29387.1405  25.7%     -    1s
+     0     0 29415.6509    0   66 39551.0541 29415.6509  25.6%     -    1s
+     0     0 30316.3534    0   68 39551.0541 30316.3534  23.3%     -    2s
+H    0     0                    39550.838145 30316.3534  23.3%     -    3s
+H    0     0                    39544.423688 30384.2371  23.2%     -    3s
+H    0     0                    39543.304393 30384.2371  23.2%     -    3s
+     0     0 31688.2687    0   67 39543.3044 31688.2687  19.9%     -    3s
+H    0     0                    39536.499907 31688.2687  19.9%     -    3s
+H    0     0                    39523.738506 31688.2687  19.8%     -    3s
+     0     0 31694.7162    0   70 39523.7385 31694.7162  19.8%     -    3s
+     0     0 31694.7162    0   69 39523.7385 31694.7162  19.8%     -    3s
+     0     0 31694.7162    0   69 39523.7385 31694.7162  19.8%     -    3s
+     0     0 31694.7162    0   70 39523.7385 31694.7162  19.8%     -    3s
+     0     0 31694.7162    0   71 39523.7385 31694.7162  19.8%     -    3s
+     0     0 31694.7162    0   71 39523.7385 31694.7162  19.8%     -    3s
+     0     0 31694.7162    0   63 39523.7385 31694.7162  19.8%     -    4s
+     0     2 31694.7162    0   61 39523.7385 31694.7162  19.8%     -    4s
+   288   211 38180.5885   65   45 39523.7385 38064.1238  3.69%  10.7    5s
+H 1247   875                    39432.114479 38064.1238  3.47%   5.3    6s
+  1250   876 39189.5786  204   43 39432.1145 38064.1238  3.47%   5.2   10s
+H 1267   845                    39426.413934 38064.1238  3.46%   6.9   12s
+H 1644   729                    39418.039058 38064.1238  3.43%   7.6   14s
+  1734   703 38872.0271   89   18 39418.0391 38064.1238  3.43%   7.5   15s
+  2562   431 infeasible  188      39418.0391 38064.1238  3.43%   6.4   20s
+H 2573   386                    39406.258912 38064.1238  3.41%   6.4   20s
+H 2875   260                    39399.106680 38064.1238  3.39%   6.2   21s
+  3842   488 38706.7455  423   17 39399.1067 38064.1238  3.39%   5.5   25s
+H 3849   497                    39391.478013 38064.1238  3.37%   5.5   25s
+  5430  1155 39160.3248 1125   15 39391.4780 38064.1238  3.37%   4.7   30s
+
+Cutting planes:
+  Flow cover: 1
+
+Explored 5463 nodes (27198 simplex iterations) in 30.03 seconds (49.70 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 10: 39391.5 39399.1 39406.3 ... 39544.4
+
+Time limit reached
+Best objective 3.939147801325e+04, best bound 3.806412381187e+04, gap 3.3696%

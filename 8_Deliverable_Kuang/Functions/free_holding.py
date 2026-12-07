@@ -7,6 +7,7 @@ import gurobipy as gp
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon
 import numpy as np
+from openap import aero
 import pandas as pd
 from shapely.geometry import LineString, box
 
@@ -17,11 +18,19 @@ from Functions.fuel_emission_analysis_computation import compute_fuel_and_emissi
 HOLD_ALTITUDE_KNOTS = 401
 
 
+def hold_speed_at(scenario, altitude_m):
+    """True hold speed in m/s; a hold flown at an indicated speed is faster higher up."""
+    if scenario.get("hold_speed_kcas") is None:
+        return scenario["hold_speed_mps"]
+    return aero.cas2tas(scenario["hold_speed_kcas"] * aero.kts, altitude_m)
+
+
 def add_hold_interval(model, selected, start, finish, fuel_table, speed_mps, duration, name):
+    """speed_mps is a fixed true speed, or a function of altitude in metres."""
     for dimension, (previous, current) in enumerate(zip(start, finish)):
         model.addConstr((selected == 1) >> (current == previous), f'{name}_closed_{dimension}')
     altitudes = np.linspace(fuel_table.axes[1][0], fuel_table.axes[1][-1], HOLD_ALTITUDE_KNOTS)
-    flows = fuel_table.exact(speed_mps, altitudes, 0.0)
+    flows = fuel_table.exact(speed_mps(altitudes) if callable(speed_mps) else speed_mps, altitudes, 0.0)
     flow = model.addVar(lb=float(flows.min()), ub=float(flows.max()), name=f'{name}_flow')
     model.addGenConstrPWL(start[2], flow, altitudes.tolist(), flows.tolist(), name=f'{name}_altitude_pwl')
     fuel = model.addVar(lb=0.0, ub=float(duration * flows.max()), name=f'{name}_kg')
@@ -61,6 +70,14 @@ def active_weather_cells(start_s, end_s, scenario):
 
 def weather_active(start_s, end_s, scenario):
     return bool(active_weather_cells(start_s, end_s, scenario))
+
+
+def weather_region_label(scenario, region, window):
+    """Legend text for one region; a scenario "weather_label" gives all regions one shared entry."""
+    if "weather_label" in scenario:
+        return scenario["weather_label"] if region == 0 else None
+    return (f"W{region + 1}: {window[0]:g}-{window[1]:g} s" if scenario["weather_enabled"]
+            else f"W{region + 1}: disabled")
 
 
 def hold_bounds_xy(scenario):
@@ -107,14 +124,23 @@ def add_separation(model, scenario, variables):
                         pb[axis] + lo * hold_b[j] - pa[axis] - hi * hold_a[k] >= clearance))
 
 
-def seed_geometric_start(model, time_limit, log_path):
-    """Seed the copied v16-style model without its named transit fuel constraints."""
+def seed_geometric_start(model, time_limit, log_path, forced=(), feasibility_only=False):
+    """Seed the copied v16-style model without its named transit fuel constraints.
+
+    Variables in forced are fixed at 1 for this search only. feasibility_only
+    drops the objective and stops at the first complete route.
+    """
     model.update()
     with model.copy() as initializer:
         initializer.Params.TimeLimit = time_limit
         initializer.Params.LogFile = str(log_path)
         initializer.Params.MIPFocus = 1
         initializer.NumStart = 0
+        if feasibility_only:
+            initializer.setObjective(0)
+            initializer.Params.SolutionLimit = 1
+        for variable in forced:
+            initializer.getVarByName(variable.VarName).LB = 1
         initializer.remove([constraint for constraint in initializer.getConstrs()
                             if constraint.ConstrName.startswith("fuel_")])
         initializer.remove([constraint for constraint in initializer.getGenConstrs()
@@ -152,7 +178,7 @@ def interior_hold_track(data, endpoint, scenario):
     rows['f1_hold'] = [0, 1, 0]
     direction = np.asarray(scenario['basis'])[:, 0]
     rows.loc[2, ['f1_x', 'f1_y']] += 1000 * direction
-    return entry_hold_track(rows, 1, scenario['hold_speed_mps'])
+    return entry_hold_track(rows, 1, hold_speed_at(scenario, rows.f1_z.iloc[0]))
 
 
 def report_free_holding(data, aircraft, scenario, output, mass_fraction=0.8):
@@ -174,7 +200,7 @@ def report_free_holding(data, aircraft, scenario, output, mass_fraction=0.8):
             track['end_step'] = endpoint
             tracks.append(track)
             line_xy = track[['x', 'y']].to_numpy()
-            speed = scenario['hold_speed_mps']
+            speed = hold_speed_at(scenario, previous.f1_z)
         else:
             line_xy = data[['f1_x', 'f1_y']].iloc[endpoint - 1:endpoint + 1].to_numpy()
             speed = np.linalg.norm(line_xy[1] - line_xy[0]) / duration
@@ -212,11 +238,10 @@ def report_free_holding(data, aircraft, scenario, output, mass_fraction=0.8):
 
     figure, axis = plt.subplots(figsize=(10, 6))
     windows = weather_windows(scenario)
-    for cell_index, (cell, (start, end)) in enumerate(zip(cells, windows)):
+    for cell_index, (cell, window) in enumerate(zip(cells, windows)):
         vertices = np.array(cell.exterior.coords) @ basis.T + origin
         axis.add_patch(Polygon(vertices / 1000, facecolor='mistyrose', edgecolor='firebrick', alpha=0.65,
-                               label=f"W{cell_index + 1}: {start:g}-{end:g} s" if scenario['weather_enabled']
-                               else f"W{cell_index + 1}: disabled"))
+                               label=weather_region_label(scenario, cell_index, window)))
     plotted_phases = set()
     for endpoint in range(1, len(data)):
         previous, current = data.iloc[endpoint - 1], data.iloc[endpoint]

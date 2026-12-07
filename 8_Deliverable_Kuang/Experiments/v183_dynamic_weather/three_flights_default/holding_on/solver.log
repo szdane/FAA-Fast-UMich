@@ -1,0 +1,122 @@
+
+Gurobi 12.0.3 (win64) logging started Sun Dec  6 22:22:08 2026
+
+Set parameter LogFile to value "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\v183_dynamic_weather\three_flights_default\holding_on\solver.log"
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (win64 - Windows 11.0 (22000.2))
+
+CPU model: 12th Gen Intel(R) Core(TM) i7-1260P, instruction set [SSE2|AVX|AVX2]
+Thread count: 12 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  1200
+MIPGap  0.05
+IntegralityFocus  1
+NonConvex  0
+Threads  4
+
+Optimize a model with 18405 rows, 78518 columns and 267107 nonzeros
+Model fingerprint: 0x06cd4c36
+Model has 61104 simple general constraints
+  18 MAX, 54 ABS, 61014 INDICATOR, 18 PWL
+Variable types: 10520 continuous, 67998 integer (67995 binary)
+Coefficient statistics:
+  Matrix range     [5e-04, 1e+07]
+  Objective range  [1e-01, 4e+03]
+  Bounds range     [3e-01, 1e+04]
+  RHS range        [1e+00, 2e+05]
+  PWLCon x range   [3e+01, 1e+04]
+  PWLCon y range   [3e-01, 6e-01]
+  GenCon rhs range [3e+01, 3e+05]
+  GenCon coe range [2e-01, 1e+04]
+
+Loaded user MIP start with objective 104684
+MIP start from previous solve produced solution with objective 104684 (0.50s)
+Loaded MIP start from previous solve with objective 104684
+
+Presolve added 92655 rows and 54810 columns
+Presolve time: 0.49s
+Presolved: 111060 rows, 133328 columns, 553075 nonzeros
+Variable types: 46922 continuous, 86406 integer (86300 binary)
+Performing another presolve...
+Presolve removed 65748 rows and 64830 columns
+Presolve time: 2.20s
+Deterministic concurrent LP optimizer: primal and dual simplex
+Showing primal log only...
+
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0    1.1521333e+04   7.031514e+05   1.954362e+10      5s
+Concurrent spin time: 0.03s
+
+Solved with dual simplex
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+    8433    8.3234067e+04   0.000000e+00   0.000000e+00      6s
+
+Root relaxation: objective 8.323407e+04, 8433 iterations, 1.12 seconds (1.24 work units)
+Total elapsed time = 5.67s (DegenMoves)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 83234.0669    0  672 104683.839 83234.0669  20.5%     -    7s
+     0     0 86202.8571    0  555 104683.839 86202.8571  17.7%     -    7s
+     0     0 86202.8571    0  554 104683.839 86202.8571  17.7%     -    7s
+H    0     0                    104595.92112 86202.8571  17.6%     -   10s
+     0     0 86870.1870    0  741 104595.921 86870.1870  16.9%     -   11s
+     0     0 86870.1870    0  707 104595.921 86870.1870  16.9%     -   11s
+H    0     0                    104434.56752 86889.9738  16.8%     -   12s
+H    0     0                    104361.93760 86889.9738  16.7%     -   12s
+     0     0 86889.9738    0  706 104361.938 86889.9738  16.7%     -   13s
+     0     0 86922.2799    0  799 104361.938 86922.2799  16.7%     -   14s
+     0     0 86922.2799    0  799 104361.938 86922.2799  16.7%     -   14s
+     0     0 86924.2923    0  792 104361.938 86924.2923  16.7%     -   14s
+     0     0 86928.6676    0  797 104361.938 86928.6676  16.7%     -   14s
+     0     0 86936.2260    0  749 104361.938 86936.2260  16.7%     -   16s
+H    0     0                    104317.94508 86936.2260  16.7%     -   17s
+     0     0 86960.7230    0  752 104317.945 86960.7230  16.6%     -   17s
+     0     0 86960.7230    0  753 104317.945 86960.7230  16.6%     -   17s
+     0     0 86962.1292    0  719 104317.945 86962.1292  16.6%     -   18s
+     0     0 86976.0126    0  492 104317.945 86976.0126  16.6%     -   22s
+     0     2 86976.0126    0  470 104317.945 86976.0126  16.6%     -   24s
+     1     4 87588.9572    1  685 104317.945 86976.0126  16.6%  1843   25s
+H  361   284                    104271.47776 86976.0126  16.6%  48.9   29s
+   394   319 90466.1892   10  325 104271.478 86976.0126  16.6%  53.7   30s
+H  442   352                    104269.67066 86976.0126  16.6%  55.8   30s
+H  446   352                    104216.46533 86976.0126  16.5%  55.3   30s
+H 1034   807                    104195.22594 86976.0126  16.5%  38.6   34s
+  1035   848 99339.9001  199  257 104195.226 86976.0126  16.5%  38.6   35s
+  1207   951 99360.2157   26 17459 104195.226 86976.0126  16.5%  36.9   74s
+H 1208   904                    104126.70445 95101.5591  8.67%  36.8   79s
+H 1208   859                    104124.81900 95101.5591  8.67%  36.8   79s
+H 1208   816                    104121.16993 95101.5591  8.66%  36.8   79s
+  1210   817 98137.6957   51  296 104121.170 95899.0268  7.90%  36.8   81s
+  1214   820 96545.5487   28  215 104121.170 96545.5487  7.28%  36.6   85s
+  1226   828 96914.4260   62  213 104121.170 96914.4260  6.92%  36.3   90s
+  1240   837 96914.4260   49  203 104121.170 96914.4260  6.92%  35.9   95s
+  1258   849 99173.1748   89  193 104121.170 96914.4260  6.92%  35.4  100s
+  1279   863 99510.3595   47  190 104121.170 96914.4260  6.92%  34.8  106s
+H 1280   821                    104118.13623 96914.4260  6.92%  77.0  110s
+  1350   816 102861.449   26  202 104118.136 98482.2065  5.41%  76.2  115s
+H 1450   775                    104113.76734 98828.8120  5.08%  72.9  120s
+
+Cutting planes:
+  Learned: 4
+  Cover: 76
+  Implied bound: 9
+  Clique: 68
+  MIR: 8
+  Flow cover: 4
+  Relax-and-lift: 20
+
+Explored 1493 nodes (127546 simplex iterations) in 121.28 seconds (162.26 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 10: 104114 104118 104121 ... 104270
+
+Optimal solution found (tolerance 5.00e-02)
+Best objective 1.041137673447e+05, best bound 1.000044482010e+05, gap 3.9470%

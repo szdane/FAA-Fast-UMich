@@ -1,0 +1,75 @@
+{
+  "aircraft": [
+    {
+      "acId": "DAL1120_KMSNtoKDTW",
+      "acType": "B737",
+      "entry_seconds": 0.0,
+      "entry_xyz_m": [
+        -227097.57453668476,
+        121040.69095396076,
+        8229.6
+      ],
+      "star_fix": "RKCTY",
+      "star_xy_m": [
+        -49605.73079223287,
+        52927.93011005286
+      ],
+      "star_altitude_bounds_m": [
+        3352.8,
+        3962.4
+      ]
+    }
+  ],
+  "acType": "B737",
+  "mass_fraction": 0.8,
+  "entry_utc": "2023-12-22T08:10:01",
+  "time_step_seconds": 400.0,
+  "horizon_intervals": 6,
+  "weather_enabled": true,
+  "weather_start_s": 400.0,
+  "weather_end_s": 800.0,
+  "weather_boxes_uv_m": [
+    [
+      47528.08563469625,
+      -70000.0,
+      161595.49115796725,
+      70000.0
+    ]
+  ],
+  "origin_xy_m": [
+    -227097.57453668476,
+    121040.69095396076
+  ],
+  "basis": [
+    [
+      0.9336155736876558,
+      0.35827637456001654
+    ],
+    [
+      -0.35827637456001654,
+      0.9336155736876558
+    ]
+  ],
+  "clearance_m": 1000.0,
+  "hold_speed_mps": 108.03333333333333,
+  "hold_location_free": true,
+  "hold_altitude_free": true,
+  "entry_holding_allowed": true,
+  "holding_forced": false,
+  "objective_weights": {
+    "time": 1.0,
+    "distance": 0.1,
+    "fuel": 25.0,
+    "smoothness": 5e-07,
+    "vertical": 0.1,
+    "heading": 0.002
+  },
+  "holding_cost_factor": 0.75,
+  "horizontal_separation_m": 152.4,
+  "vertical_separation_m": 30.48,
+  "timing": "Shared seconds after first entry; each flight retains its exact entry offset.",
+  "hold_seconds": 400.0,
+  "selected_hold_end_times": [
+    400.0
+  ]
+}
