@@ -344,7 +344,7 @@ for i in range(N_flights):                                   # Visit each flight
 
         # 2) HOLDING COST
         obj += HOLD_COST_FACTOR * (                                                            # Add holding costs, scaled by the holding factor.
-            w_dist * HOLD_SPEED_MPS * TIMESTEP_DT * hold[i, k] + w_fuel * hold_step_kg[i, k])  # Holding circuit distance cost plus holding fuel cost.
+             w_fuel * hold_step_kg[i, k])  # Holding circuit distance cost plus holding fuel cost.
 
         # 3) SMOOTHNESS COST (step distance cost)
         # Step differences and L1 absolutes — all in metres

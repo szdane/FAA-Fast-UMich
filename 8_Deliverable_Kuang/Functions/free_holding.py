@@ -10,6 +10,7 @@ import numpy as np
 from openap import aero
 import pandas as pd
 from shapely.geometry import LineString, box
+from shapely.ops import substring
 
 from Functions.fuel_emission_analysis_main_holding import entry_hold_track, POLLUTANTS
 from Functions.fuel_emission_analysis_computation import compute_fuel_and_emission
@@ -185,6 +186,7 @@ def report_free_holding(data, aircraft, scenario, output, mass_fraction=0.8):
     origin = np.asarray(scenario['origin_xy_m'])
     basis = np.asarray(scenario['basis'])
     cells = [box(*bounds) for bounds in scenario['weather_boxes_uv_m']]
+    windows = weather_windows(scenario)
     tracks, states, checks = [], [], []
     for endpoint in range(1, len(data)):
         if data.f1_status.iloc[endpoint - 1] != 1:
@@ -209,7 +211,15 @@ def report_free_holding(data, aircraft, scenario, output, mass_fraction=0.8):
         line = LineString((line_xy - origin) @ basis)
         # With no active weather, retain the historical distance-to-footprints diagnostic.
         checked_cells = [cells[index] for index, _ in active_cells] if active_weather else cells
-        clearance = min(line.distance(cell) for cell in checked_cells)
+        if active_weather and not holding and scenario.get('weather_split_at_windows'):
+            # Check each region only against the part of the leg flown inside its window.
+            clearance = min(
+                substring(line, (max(windows[index][0], previous.t) - previous.t) / duration,
+                          (min(windows[index][1], current.t) - previous.t) / duration,
+                          normalized=True).distance(cells[index])
+                for index, _ in active_cells)
+        else:
+            clearance = min(line.distance(cell) for cell in checked_cells)
         if active_weather and clearance < scenario['clearance_m'] - 0.01:
             raise ValueError(f"Weather clearance failed in interval ending at {current.t}: {clearance}")
         checks.append({'end_t': current.t, 'holding': holding, 'weather_active': active_weather,
@@ -237,7 +247,6 @@ def report_free_holding(data, aircraft, scenario, output, mass_fraction=0.8):
     (output / 'free_holding_scenario.json').write_text(json.dumps(scenario, indent=2))
 
     figure, axis = plt.subplots(figsize=(10, 6))
-    windows = weather_windows(scenario)
     for cell_index, (cell, window) in enumerate(zip(cells, windows)):
         vertices = np.array(cell.exterior.coords) @ basis.T + origin
         axis.add_patch(Polygon(vertices / 1000, facecolor='mistyrose', edgecolor='firebrick', alpha=0.65,
