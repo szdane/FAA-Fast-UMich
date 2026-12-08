@@ -166,7 +166,7 @@ def load_weather_frames(start, end, *, apt_code="DTW", step_minutes=5,
                     raise ValueError(f"Missing CWAM weather for {stamp} UTC / {level}")
                 columns = ["infeasible", "min_lat", "max_lat", "min_lon", "max_lon"]
                 for flag, *bounds in df[columns].itertuples(index=False, name=None):
-                    # run_cwam returns boolean flags in memory, not CSV strings.
+                    # Fresh and saved results must both supply boolean flags.
                     if flag not in (True, False):
                         raise ValueError(f"Invalid CWAM infeasible flag: {flag!r}")
                     if not flag:

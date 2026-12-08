@@ -11,7 +11,7 @@ Times are UTC throughout — no timezone conversion happens anywhere.
 
 Both `milp_multiple_Debug.py` and `milp_multiple_Debug_SI.py` in
 `3_MILP_Serra/2.1_MILP/2.1.2_MILP/` use the shared loading, exclusion and plot
-helpers in `5_Weather/cwam_milp.py`. Its `load_weather_frames` function invokes
+helpers in `5_Weather/cwam_milp.py`. By default, `load_weather_frames` invokes
 `cwam_weather.run_cwam` with
 `return_data=True`. This replaces the fake weather CSV inputs. The weather
 window follows the earliest selected flight entry through the **full model
