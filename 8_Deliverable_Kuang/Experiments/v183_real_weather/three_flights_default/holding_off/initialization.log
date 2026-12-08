@@ -1,0 +1,90 @@
+
+Gurobi 12.0.3 (win64) logging started Sun Dec  6 20:04:59 2026
+
+Set parameter LogFile to value "8_Deliverable_Kuang\Experiments\v183_real_weather\three_flights_default\holding_off\initialization.log"
+Set parameter MIPFocus to value 1
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (win64 - Windows 11.0 (22000.2))
+
+CPU model: 12th Gen Intel(R) Core(TM) i7-1260P, instruction set [SSE2|AVX|AVX2]
+Thread count: 12 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  30
+MIPGap  0.05
+IntegralityFocus  1
+MIPFocus  1
+NonConvex  0
+Threads  4
+
+Optimize a model with 4537 rows, 61886 columns and 17009 nonzeros
+Model fingerprint: 0x49ea252a
+Model has 27822 simple general constraints
+  18 MAX, 54 ABS, 27732 INDICATOR, 18 PWL
+Variable types: 10520 continuous, 51366 integer (51363 binary)
+Coefficient statistics:
+  Matrix range     [5e-04, 1e+07]
+  Objective range  [1e-01, 4e+03]
+  Bounds range     [3e-01, 1e+04]
+  RHS range        [1e+00, 2e+05]
+  PWLCon x range   [3e+01, 1e+04]
+  PWLCon y range   [3e-01, 6e-01]
+  GenCon rhs range [3e+01, 3e+05]
+  GenCon coe range [2e-01, 1e+04]
+Presolve added 22243 rows and 0 columns
+Presolve removed 0 rows and 39989 columns
+Presolve time: 1.29s
+Presolved: 26780 rows, 21897 columns, 140389 nonzeros
+Variable types: 5192 continuous, 16705 integer (16599 binary)
+Performing another presolve...
+Presolve removed 15446 rows and 11541 columns
+Presolve time: 2.77s
+Deterministic concurrent LP optimizer: primal and dual simplex
+Showing primal log only...
+
+Concurrent spin time: 0.00s
+
+Solved with dual simplex
+
+Root relaxation: objective 6.775265e+04, 4185 iterations, 0.22 seconds (0.17 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 67752.6513    0   73          - 67752.6513      -     -    4s
+     0     0 68731.0740    0   80          - 68731.0740      -     -    4s
+     0     0 69173.3429    0   77          - 69173.3429      -     -    4s
+     0     0 70961.5573    0   86          - 70961.5573      -     -    5s
+     0     0 72130.3604    0   89          - 72130.3604      -     -    5s
+     0     0 73058.0029    0  150          - 73058.0029      -     -    5s
+     0     0 73058.0029    0  150          - 73058.0029      -     -    5s
+     0     0 73058.0029    0  197          - 73058.0029      -     -    5s
+     0     0 73058.0029    0   90          - 73058.0029      -     -    6s
+     0     0 73058.0029    0  122          - 73058.0029      -     -    6s
+     0     0 73058.0029    0  129          - 73058.0029      -     -    6s
+     0     0 73058.0029    0  188          - 73058.0029      -     -    6s
+     0     0 73058.0029    0  205          - 73058.0029      -     -    6s
+     0     0 73058.0029    0  188          - 73058.0029      -     -    6s
+     0     0 73058.0029    0  189          - 73058.0029      -     -    6s
+     0     0 73058.0029    0  170          - 73058.0029      -     -    6s
+     0     0 73058.0029    0  205          - 73058.0029      -     -    7s
+     0     0 73058.0029    0  183          - 73058.0029      -     -    7s
+H    0     0                    76984.214278 74637.6527  3.05%     -    8s
+
+Cutting planes:
+  Learned: 52
+  Gomory: 6
+  Cover: 80
+  Implied bound: 18
+  Clique: 161
+  MIR: 58
+  Flow cover: 11
+  RLT: 8
+  Relax-and-lift: 48
+
+Explored 1 nodes (7636 simplex iterations) in 8.82 seconds (6.45 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 1: 76984.2 
+
+Optimal solution found (tolerance 5.00e-02)
+Best objective 7.698421427755e+04, best bound 7.463765267829e+04, gap 3.0481%

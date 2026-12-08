@@ -1,0 +1,75 @@
+
+Gurobi 12.0.3 (win64) logging started Sun Dec  6 16:04:43 2026
+
+Set parameter LogFile to value "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\v182_weather_trial\boxed_in_three_flights_full_price\holding_off\initialization.log"
+Set parameter MIPFocus to value 1
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (win64 - Windows 11.0 (22000.2))
+
+CPU model: 12th Gen Intel(R) Core(TM) i7-1260P, instruction set [SSE2|AVX|AVX2]
+Thread count: 12 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  30
+MIPGap  0.05
+MIPFocus  1
+NonConvex  0
+Threads  4
+
+Optimize a model with 1141 rows, 48302 columns and 3425 nonzeros
+Model fingerprint: 0xd60cc9e6
+Model has 654 simple general constraints
+  18 MAX, 54 ABS, 564 INDICATOR, 18 PWL
+Variable types: 10520 continuous, 37782 integer (37779 binary)
+Coefficient statistics:
+  Matrix range     [5e-04, 1e+07]
+  Objective range  [1e-01, 4e+03]
+  Bounds range     [3e-01, 1e+04]
+  RHS range        [1e+00, 2e+05]
+  PWLCon x range   [3e+01, 1e+04]
+  PWLCon y range   [3e-01, 6e-01]
+  GenCon rhs range [3e+01, 3e+05]
+  GenCon coe range [2e-01, 2e+04]
+Presolve added 779 rows and 0 columns
+Presolve removed 0 rows and 42284 columns
+Presolve time: 0.25s
+Presolved: 1920 rows, 6018 columns, 83471 nonzeros
+Variable types: 5167 continuous, 851 integer (745 binary)
+
+Root relaxation: objective 6.379668e+04, 611 iterations, 0.04 seconds (0.02 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 63796.6801    0   39          - 63796.6801      -     -    0s
+     0     0 64186.0270    0   40          - 64186.0270      -     -    0s
+     0     0 64186.0270    0   40          - 64186.0270      -     -    0s
+     0     0 64319.3334    0   41          - 64319.3334      -     -    0s
+     0     0 64630.9189    0   43          - 64630.9189      -     -    0s
+     0     0 66667.0937    0   37          - 66667.0937      -     -    0s
+     0     0 66667.0937    0   37          - 66667.0937      -     -    0s
+H    0     0                    74457.347467 66667.0937  10.5%     -    0s
+     0     0 66667.0937    0   37 74457.3475 66667.0937  10.5%     -    0s
+     0     0 67740.9230    0   38 74457.3475 67740.9230  9.02%     -    0s
+     0     0 69395.0834    0   37 74457.3475 69395.0834  6.80%     -    1s
+     0     0 69395.0834    0   37 74457.3475 69395.0834  6.80%     -    1s
+     0     0 69600.5943    0   38 74457.3475 69600.5943  6.52%     -    1s
+H    0     0                    74289.780307 69600.5943  6.31%     -    1s
+     0     2 69600.5943    0   38 74289.7803 69600.5943  6.31%     -    1s
+H  200    96                    73654.951984 69600.5943  5.50%   4.0    1s
+H  204    96                    72808.130912 69600.5943  4.41%   4.0    1s
+
+Cutting planes:
+  Gomory: 3
+  Cover: 1
+  Implied bound: 1
+  MIR: 10
+  Flow cover: 1
+  Relax-and-lift: 1
+
+Explored 213 nodes (1759 simplex iterations) in 1.92 seconds (1.73 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 4: 72808.1 73655 74289.8 74457.3 
+
+Optimal solution found (tolerance 5.00e-02)
+Best objective 7.280813091157e+04, best bound 6.960059429107e+04, gap 4.4055%

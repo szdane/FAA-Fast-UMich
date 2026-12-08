@@ -1,0 +1,80 @@
+D:\Folder\3. Files\U-M\Year 1\Semester 2\Summer LATTICE Lab Fast Project\FAST Code 4.0\.conda\Lib\site-packages\pyproj\network.py:59: UserWarning: pyproj unable to set PROJ database path.
+  _set_context_ca_bundle_path(ca_bundle_path)
+ === PROBLEM SETUP ===
+
+====================================================
+  CLUSTER SELECTION  (query: 08:11 UTC, window: 15 min)
+====================================================
+  Time span : 2023-12-22 08:10:01 ¡ú 08:10:01 UTC  (0.0 min)
+  Flights   : 1
+   entry_utc               acId        entry_x       entry_y  entry_z  entry_epoch_s        exit_x      exit_y      exit_z  exit_epoch_s  flight_entry_timestep
+08:10:01 UTC DAL1120_KMSNtoKDTW -227097.574537 121040.690954   8229.6            0.0 -49377.675828 53123.78628 3956.196963         912.0                      0
+====================================================
+
+Shared UTC epoch: 2023-12-22 08:10:01 UTC (first entry)
+Grid step size  : 400s  (7 min per step)
+Time steps      : 7 per flight; k=0 is each flight's own entry. Latest horizon end: 2023-12-22 08:50:01
+max_entry_k=0, horizon=6 extra steps...
+
+ === MILP OPTIMIZATION ===
+Set parameter OutputFlag to value 1
+Set parameter NonConvex to value 0
+Set parameter TimeLimit to value 900
+Set parameter MIPGap to value 0.01
+Set parameter Threads to value 4
+Set parameter OutputFlag to value 1
+Set parameter LogToConsole to value 1
+Warning for adding constraints: zero or small (< 1e-13) coefficients, ignored
+Set parameter TimeLimit to value 30
+Set parameter LogFile to value "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\v182_wall_trial\one_flight_wall_2000s\holding_off\initialization.log"
+Set parameter MIPFocus to value 1
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (win64 - Windows 11.0 (22000.2))
+
+CPU model: 12th Gen Intel(R) Core(TM) i7-1260P, instruction set [SSE2|AVX|AVX2]
+Thread count: 12 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  30
+MIPGap  0.01
+MIPFocus  1
+NonConvex  0
+Threads  4
+
+Optimize a model with 373 rows, 16286 columns and 1071 nonzeros
+Model fingerprint: 0xc3ea3f63
+Model has 118 simple general constraints
+  6 MAX, 18 ABS, 88 INDICATOR, 6 PWL
+Variable types: 3550 continuous, 12736 integer (12735 binary)
+Coefficient statistics:
+  Matrix range     [5e-04, 1e+07]
+  Objective range  [1e-01, 4e+03]
+  Bounds range     [3e-01, 1e+04]
+  RHS range        [1e+00, 2e+05]
+  PWLCon x range   [3e+01, 1e+04]
+  PWLCon y range   [3e-01, 6e-01]
+  GenCon rhs range [2e+05, 3e+05]
+  GenCon coe range [4e-01, 1e+04]
+Presolve added 111 rows and 0 columns
+Presolve removed 0 rows and 14335 columns
+Presolve time: 0.11s
+Presolved: 484 rows, 1951 columns, 27172 nonzeros
+Variable types: 1748 continuous, 203 integer (167 binary)
+
+Explored 0 nodes (0 simplex iterations) in 0.13 seconds (0.09 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 0
+
+Model is infeasible
+Best objective -, best bound -, gap -
+Traceback (most recent call last):
+  File "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\run_v182_wall_trial.py", line 85, in <module>
+    main()
+  File "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\run_v182_wall_trial.py", line 73, in main
+    exec(compile(source, str(SCRIPT), "exec"), {"__file__": str(SCRIPT), "__name__": "__main__"})
+  File "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\main_v18.2.py", line 548, in <module>
+    case_scenario = deepcopy(scenario)                                                                # Copy the scenario for this case.
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Functions\free_holding.py", line 124, in seed_geometric_start
+    raise RuntimeError(f"No feasible geometric start; status {initializer.Status}. See {log_path}.")
+RuntimeError: No feasible geometric start; status 3. See D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\v182_wall_trial\one_flight_wall_2000s\holding_off\initialization.log.

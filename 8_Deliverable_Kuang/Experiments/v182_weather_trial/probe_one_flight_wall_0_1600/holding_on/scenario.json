@@ -1,0 +1,147 @@
+{
+  "script": "main_v18.2.py",
+  "aircraft": [
+    {
+      "acId": "DAL1120_KMSNtoKDTW",
+      "acType": "B737",
+      "entry_seconds": 0.0,
+      "entry_xyz_m": [
+        -227097.57453668476,
+        121040.69095396076,
+        8229.6
+      ],
+      "star_fix": "HAYLL",
+      "star_xy_m": [
+        -78054.77610923126,
+        -26955.90932704771
+      ],
+      "star_altitude_bounds_m": [
+        3352.8,
+        3352.8
+      ]
+    }
+  ],
+  "acType": "B737",
+  "mass_fraction": 0.8,
+  "entry_utc": "2023-12-22T08:10:01",
+  "time_step_seconds": 400.0,
+  "horizon_intervals": 6,
+  "weather_enabled": true,
+  "weather_windows_s": [
+    [
+      0.0,
+      1600.0
+    ]
+  ],
+  "weather_start_s": 0.0,
+  "weather_end_s": 1600.0,
+  "weather_boxes_uv_m": [
+    [
+      16000.0,
+      -150000.0,
+      161595.49115796725,
+      150000.0
+    ]
+  ],
+  "origin_xy_m": [
+    -227097.57453668476,
+    121040.69095396076
+  ],
+  "basis": [
+    [
+      0.9336155736876558,
+      0.35827637456001654
+    ],
+    [
+      -0.35827637456001654,
+      0.9336155736876558
+    ]
+  ],
+  "clearance_m": 1000.0,
+  "hold_speed_mps": 108.03333333333333,
+  "hold_location_free": true,
+  "hold_altitude_free": true,
+  "entry_holding_allowed": true,
+  "holding_forced": false,
+  "holding_cost_factor": 1.0,
+  "horizontal_separation_m": 152.4,
+  "vertical_separation_m": 30.48,
+  "objective_weights": {
+    "time": 1.0,
+    "distance": 0.1,
+    "fuel": 25.0,
+    "smoothness": 0.0,
+    "vertical": 0.1,
+    "heading": 0.0,
+    "descent": 0.0,
+    "final_altitude": 0.0
+  },
+  "destination_policy": "Optimizer selects any STAR; nearest STAR only defines weather and initial hints.",
+  "star_candidates": {
+    "BONZZ": [
+      46142.52807358472,
+      -51466.65380103916,
+      [
+        6400.8,
+        4572.0
+      ]
+    ],
+    "CRAKN": [
+      34294.702915844755,
+      -59906.92415700512,
+      [
+        7924.8,
+        3657.6000000000004
+      ]
+    ],
+    "FERRL": [
+      61083.18332439517,
+      22950.61515149448,
+      [
+        3048.0,
+        2438.4
+      ]
+    ],
+    "GRAYT": [
+      -20245.277550555606,
+      78144.07870546929,
+      [
+        6705.6,
+        5181.6
+      ]
+    ],
+    "HANBL": [
+      -68361.96391943077,
+      -52488.35061121665,
+      [
+        6400.8,
+        5181.6
+      ]
+    ],
+    "HAYLL": [
+      -78054.77610923126,
+      -26955.90932704771,
+      [
+        3352.8,
+        3352.8
+      ]
+    ],
+    "LAYKS": [
+      -16010.229378328104,
+      71261.1018206709,
+      [
+        3048.0,
+        3048.0
+      ]
+    ],
+    "RKCTY": [
+      -49605.73079223287,
+      52927.93011005286,
+      [
+        3962.4,
+        3352.8
+      ]
+    ]
+  },
+  "timing": "Local grid per flight, with exact shared-clock entry offsets."
+}

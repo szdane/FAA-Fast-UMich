@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-06T13:07:16",
+  "script": "main_v18.2.py",
+  "script_sha256": "2e7cf37ea0c367b376bce99347b8b65198a9fecf308f2e0151f882c03bff997c",
+  "weights": [
+    0.0,
+    1.0
+  ],
+  "script_args": [],
+  "python": "D:\\Folder\\3. Files\\U-M\\Year 1\\Semester 2\\Summer LATTICE Lab Fast Project\\FAST Code 4.0\\.conda\\python.exe"
+}

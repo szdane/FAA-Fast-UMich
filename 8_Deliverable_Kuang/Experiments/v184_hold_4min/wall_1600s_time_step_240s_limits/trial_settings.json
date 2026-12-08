@@ -1,0 +1,22 @@
+{
+  "script": "main_v18.4.py",
+  "script_sha256": "db1c8eb52104f18677bf85f63f9bee34be4fdb0dda2631b52d69b33035faccaa",
+  "wall_active_seconds": 1600.0,
+  "wall_near_km": 16.0,
+  "wall_depth_km": 44.0,
+  "wall_half_width_km": 300.0,
+  "mip_gap_override": 0.02,
+  "script_args": [
+    "--time-step",
+    "240",
+    "--horizon",
+    "3600",
+    "--altitude-floor",
+    "--max-speed-by-altitude",
+    "--min-speed-by-altitude",
+    "--time-limit",
+    "900",
+    "--init-time-limit",
+    "300"
+  ]
+}

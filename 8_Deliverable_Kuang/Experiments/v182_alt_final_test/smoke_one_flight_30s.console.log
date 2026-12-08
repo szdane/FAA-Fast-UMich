@@ -1,0 +1,628 @@
+
+########## w_alt_final = 0 ##########
+D:\Folder\3. Files\U-M\Year 1\Semester 2\Summer LATTICE Lab Fast Project\FAST Code 4.0\.conda\Lib\site-packages\pyproj\network.py:59: UserWarning: pyproj unable to set PROJ database path.
+  _set_context_ca_bundle_path(ca_bundle_path)
+ === PROBLEM SETUP ===
+
+====================================================
+  CLUSTER SELECTION  (query: 08:11 UTC, window: 15 min)
+====================================================
+  Time span : 2023-12-22 08:10:01 ¡ú 08:10:01 UTC  (0.0 min)
+  Flights   : 1
+   entry_utc               acId        entry_x       entry_y  entry_z  entry_epoch_s        exit_x      exit_y      exit_z  exit_epoch_s  flight_entry_timestep
+08:10:01 UTC DAL1120_KMSNtoKDTW -227097.574537 121040.690954   8229.6            0.0 -49377.675828 53123.78628 3956.196963         912.0                      0
+====================================================
+
+Shared UTC epoch: 2023-12-22 08:10:01 UTC (first entry)
+Grid step size  : 400s  (7 min per step)
+Time steps      : 7 per flight; k=0 is each flight's own entry. Latest horizon end: 2023-12-22 08:50:01
+max_entry_k=0, horizon=6 extra steps...
+
+ === MILP OPTIMIZATION ===
+Set parameter OutputFlag to value 1
+Set parameter NonConvex to value 0
+Set parameter TimeLimit to value 30
+Set parameter MIPGap to value 0.01
+Set parameter Threads to value 4
+Set parameter OutputFlag to value 1
+Set parameter LogToConsole to value 1
+Warning for adding constraints: zero or small (< 1e-13) coefficients, ignored
+Set parameter TimeLimit to value 30
+Set parameter LogFile to value "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\v182_alt_final_test\smoke_one_flight_30s\w_alt_final_0\holding_off\initialization.log"
+Set parameter MIPFocus to value 1
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (win64 - Windows 11.0 (22000.2))
+
+CPU model: 12th Gen Intel(R) Core(TM) i7-1260P, instruction set [SSE2|AVX|AVX2]
+Thread count: 12 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  30
+MIPGap  0.01
+MIPFocus  1
+NonConvex  0
+Threads  4
+
+Optimize a model with 369 rows, 16270 columns and 1055 nonzeros
+Model fingerprint: 0xf221f83b
+Model has 86 simple general constraints
+  6 MAX, 18 ABS, 56 INDICATOR, 6 PWL
+Variable types: 3550 continuous, 12720 integer (12719 binary)
+Coefficient statistics:
+  Matrix range     [5e-04, 1e+07]
+  Objective range  [1e-01, 4e+03]
+  Bounds range     [3e-01, 1e+04]
+  RHS range        [1e+00, 2e+05]
+  PWLCon x range   [3e+01, 1e+04]
+  PWLCon y range   [3e-01, 6e-01]
+  GenCon rhs range [4e+04, 2e+05]
+  GenCon coe range [4e-01, 1e+04]
+Presolve added 181 rows and 0 columns
+Presolve removed 0 rows and 14258 columns
+Presolve time: 0.05s
+Presolved: 550 rows, 2012 columns, 27391 nonzeros
+Variable types: 1763 continuous, 249 integer (213 binary)
+
+Root relaxation: objective 2.069663e+04, 184 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 20696.6261    0   15          - 20696.6261      -     -    0s
+     0     0 20696.6261    0   15          - 20696.6261      -     -    0s
+     0     0 20696.6261    0   16          - 20696.6261      -     -    0s
+     0     0 20696.6261    0   16          - 20696.6261      -     -    0s
+H    0     0                    29813.750862 21358.1789  28.4%     -    0s
+H    0     0                    22585.131220 21358.1789  5.43%     -    0s
+     0     0 21358.1789    0   12 22585.1312 21358.1789  5.43%     -    0s
+     0     0 21358.1789    0   11 22585.1312 21358.1789  5.43%     -    0s
+H    0     0                    21358.178919 21358.1789  0.00%     -    0s
+
+Cutting planes:
+  Cover: 1
+  MIR: 5
+  Flow cover: 1
+
+Explored 1 nodes (378 simplex iterations) in 0.36 seconds (0.38 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 3: 21358.2 22585.1 29813.8 
+
+Optimal solution found (tolerance 1.00e-02)
+Best objective 2.135817891878e+04, best bound 2.135817891878e+04, gap 0.0000%
+Set parameter LogFile to value "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\v182_alt_final_test\smoke_one_flight_30s\w_alt_final_0\holding_off\solver.log"
+
+=== HOLDING_OFF | same weather: W1: 400-800s since first entry ===
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (win64 - Windows 11.0 (22000.2))
+
+CPU model: 12th Gen Intel(R) Core(TM) i7-1260P, instruction set [SSE2|AVX|AVX2]
+Thread count: 12 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  30
+MIPGap  0.01
+NonConvex  0
+Threads  4
+
+Optimize a model with 3649 rows, 16270 columns and 80045 nonzeros
+Model fingerprint: 0xad7134b4
+Model has 92 simple general constraints
+  6 MAX, 18 ABS, 62 INDICATOR, 6 PWL
+Variable types: 3550 continuous, 12720 integer (12719 binary)
+Coefficient statistics:
+  Matrix range     [5e-04, 1e+07]
+  Objective range  [1e-01, 4e+03]
+  Bounds range     [3e-01, 1e+04]
+  RHS range        [1e+00, 2e+05]
+  PWLCon x range   [3e+01, 1e+04]
+  PWLCon y range   [3e-01, 6e-01]
+  GenCon rhs range [4e+04, 2e+05]
+  GenCon coe range [4e-01, 1e+04]
+
+Warning: Completing partial solution with 12672 unfixed non-continuous variables out of 12720
+User MIP start produced solution with objective 42173.5 (0.78s)
+Loaded user MIP start with objective 42173.5
+
+Presolve added 186 rows and 1670 columns
+Presolve time: 0.37s
+Presolved: 3835 rows, 17940 columns, 109524 nonzeros
+Variable types: 5020 continuous, 12920 integer (12884 binary)
+Deterministic concurrent LP optimizer: primal and dual simplex
+Showing primal log only...
+
+Concurrent spin time: 0.00s
+
+Solved with dual simplex
+
+Root relaxation: objective 2.821764e+04, 549 iterations, 0.07 seconds (0.09 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 28217.6418    0   45 42173.4670 28217.6418  33.1%     -    1s
+H    0     0                    40669.583619 28217.6418  30.6%     -    1s
+H    0     0                    40638.219211 28217.6418  30.6%     -    1s
+H    0     0                    40374.406943 28217.6418  30.1%     -    1s
+     0     0 28225.2090    0   50 40374.4069 28225.2090  30.1%     -    1s
+     0     0 28286.5930    0   50 40374.4069 28286.5930  29.9%     -    1s
+H    0     0                    40249.202302 28287.4030  29.7%     -    1s
+     0     0 28287.4030    0   57 40249.2023 28287.4030  29.7%     -    1s
+     0     0 28556.8699    0   57 40249.2023 28556.8699  29.0%     -    2s
+     0     0 28556.8699    0   54 40249.2023 28556.8699  29.0%     -    2s
+H    0     0                    38309.091930 28556.8699  25.5%     -    2s
+H    0     0                    38306.010577 28556.8699  25.5%     -    2s
+     0     0 28556.8699    0   56 38306.0106 28556.8699  25.5%     -    2s
+     0     0 28556.8699    0   55 38306.0106 28556.8699  25.5%     -    2s
+H    0     0                    37740.555609 28556.8699  24.3%     -    2s
+     0     0 28556.8699    0   55 37740.5556 28556.8699  24.3%     -    2s
+     0     0 28556.8699    0   55 37740.5556 28556.8699  24.3%     -    2s
+     0     0 28556.8699    0   57 37740.5556 28556.8699  24.3%     -    2s
+     0     0 28556.8699    0   58 37740.5556 28556.8699  24.3%     -    2s
+     0     0 28564.9937    0   61 37740.5556 28564.9937  24.3%     -    2s
+     0     0 28574.1479    0   60 37740.5556 28574.1479  24.3%     -    3s
+     0     0 28574.5529    0   60 37740.5556 28574.5529  24.3%     -    3s
+     0     0 28577.1244    0   67 37740.5556 28577.1244  24.3%     -    3s
+     0     0 28581.5448    0   66 37740.5556 28581.5448  24.3%     -    3s
+     0     0 28581.7328    0   66 37740.5556 28581.7328  24.3%     -    3s
+     0     0 28581.7438    0   66 37740.5556 28581.7438  24.3%     -    3s
+     0     0 28581.7966    0   68 37740.5556 28581.7966  24.3%     -    3s
+     0     0 28581.7966    0   69 37740.5556 28581.7966  24.3%     -    3s
+     0     0 28582.5684    0   68 37740.5556 28582.5684  24.3%     -    3s
+     0     0 28582.5684    0   69 37740.5556 28582.5684  24.3%     -    3s
+     0     0 28582.6353    0   68 37740.5556 28582.6353  24.3%     -    3s
+     0     0 28582.6353    0   56 37740.5556 28582.6353  24.3%     -    4s
+     0     2 28582.6702    0   56 37740.5556 28582.6702  24.3%     -    4s
+H  124    95                    37628.869224 34655.0851  7.90%  10.8    4s
+   342   284     cutoff   80      37628.8692 34655.0851  7.90%   6.2    5s
+H 1153   979                    37614.572166 34655.0851  7.87%   5.7    6s
+H 1213   973                    37085.727055 34655.0851  6.55%   5.5    6s
+H 1226   968                    37062.438529 34655.0851  6.50%   5.5    6s
+H 1226   968                    37058.072884 34655.0851  6.48%   5.5    6s
+  1230   971 34913.8787   75   64 37058.0729 34655.0851  6.48%   5.5   10s
+H 1233   924                    37045.439293 34655.0851  6.45%   5.5   10s
+H 1233   877                    37022.622443 34655.0851  6.39%   5.5   10s
+H 1236   835                    36876.958357 34655.0851  6.03%   5.5   11s
+H 1236   793                    36873.061541 34655.0851  6.02%   5.5   11s
+H 1594   694                    36694.619017 34655.0851  5.56%   8.1   14s
+  1813   643 infeasible   84      36694.6190 34655.0851  5.56%   8.2   15s
+H 2264   492                    36654.348411 34655.0851  5.45%   8.3   18s
+H 2268   455                    36470.336419 34655.0851  4.98%   8.3   18s
+  2773   317 35642.1208  203   25 36470.3364 34655.0851  4.98%   8.1   20s
+H 3375   389                    36464.360333 34655.0851  4.96%   7.2   21s
+H 4250   651                    36255.740095 34655.0851  4.41%   6.2   24s
+  4586   731 35826.4029  410   21 36255.7401 34655.0851  4.41%   6.0   25s
+H 5249  1200                    36255.740056 34655.0851  4.41%   5.7   26s
+H 6443  2163                    36210.030812 34655.0851  4.29%   5.2   28s
+H 7115  2605                    36120.144863 34655.0851  4.06%   4.9   29s
+  7130  2671 35924.4226  686   17 36120.1449 34655.0851  4.06%   4.9   30s
+
+Cutting planes:
+  Gomory: 1
+  Lift-and-project: 1
+  Cover: 3
+  Implied bound: 2
+  MIR: 13
+  Flow cover: 1
+  Relax-and-lift: 5
+
+Explored 7209 nodes (36281 simplex iterations) in 30.02 seconds (57.09 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 10: 36120.1 36210 36255.7 ... 36877
+
+Time limit reached
+Best objective 3.612014486272e+04, best bound 3.465508509912e+04, gap 4.0561%
+Set parameter LogFile to value "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\v182_alt_final_test\smoke_one_flight_30s\w_alt_final_0\holding_on\solver.log"
+
+=== HOLDING_ON | same weather: W1: 400-800s since first entry ===
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (win64 - Windows 11.0 (22000.2))
+
+CPU model: 12th Gen Intel(R) Core(TM) i7-1260P, instruction set [SSE2|AVX|AVX2]
+Thread count: 12 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  30
+MIPGap  0.01
+NonConvex  0
+Threads  4
+
+Optimize a model with 3649 rows, 16270 columns and 80045 nonzeros
+Model fingerprint: 0x2be464af
+Model has 92 simple general constraints
+  6 MAX, 18 ABS, 62 INDICATOR, 6 PWL
+Variable types: 3550 continuous, 12720 integer (12719 binary)
+Coefficient statistics:
+  Matrix range     [5e-04, 1e+07]
+  Objective range  [1e-01, 4e+03]
+  Bounds range     [3e-01, 1e+04]
+  RHS range        [1e+00, 2e+05]
+  PWLCon x range   [3e+01, 1e+04]
+  PWLCon y range   [3e-01, 6e-01]
+  GenCon rhs range [4e+04, 2e+05]
+  GenCon coe range [4e-01, 1e+04]
+
+Loaded user MIP start with objective 36120.1
+MIP start from previous solve produced solution with objective 36117.9 (0.17s)
+Loaded MIP start from previous solve with objective 36117.9
+
+Presolve added 270 rows and 1691 columns
+Presolve time: 0.57s
+Presolved: 3919 rows, 17961 columns, 112303 nonzeros
+Variable types: 5029 continuous, 12932 integer (12896 binary)
+Deterministic concurrent LP optimizer: primal and dual simplex
+Showing primal log only...
+
+Concurrent spin time: 0.00s
+
+Solved with dual simplex
+
+Root relaxation: objective 2.603434e+04, 812 iterations, 0.08 seconds (0.11 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 26034.3405    0   45 36117.9441 26034.3405  27.9%     -    1s
+     0     0 26062.8509    0   65 36117.9441 26062.8509  27.8%     -    1s
+H    0     0                    36113.717422 26076.5374  27.8%     -    1s
+H    0     0                    36100.285842 26076.5374  27.8%     -    1s
+H    0     0                    36050.940317 26076.5374  27.7%     -    2s
+H    0     0                    36045.528831 26076.5374  27.7%     -    2s
+     0     0 26905.6555    0   63 36045.5288 26905.6555  25.4%     -    2s
+H    0     0                    36045.528817 26905.6555  25.4%     -    2s
+     0     0 28286.4422    0   65 36045.5288 28286.4422  21.5%     -    2s
+     0     0 28341.9162    0   69 36045.5288 28341.9162  21.4%     -    2s
+     0     0 28341.9162    0   65 36045.5288 28341.9162  21.4%     -    2s
+     0     0 28341.9162    0   64 36045.5288 28341.9162  21.4%     -    2s
+     0     0 28341.9162    0   69 36045.5288 28341.9162  21.4%     -    2s
+     0     0 28341.9162    0   71 36045.5288 28341.9162  21.4%     -    3s
+     0     0 28341.9162    0   71 36045.5288 28341.9162  21.4%     -    3s
+     0     0 28341.9162    0   69 36045.5288 28341.9162  21.4%     -    3s
+     0     0 28341.9162    0   55 36045.5288 28341.9162  21.4%     -    3s
+     0     2 28341.9162    0   55 36045.5288 28341.9162  21.4%     -    3s
+   971   740 35654.5193  222   46 36045.5288 28609.1771  20.6%   6.0    5s
+  1213   918 35675.3697   60   46 36045.5288 34618.1789  3.96%   5.6   10s
+H 1213   872                    36011.752035 34618.1789  3.87%   5.6   10s
+  1766   776 35070.7037   99   29 36011.7520 34656.8183  3.76%   8.4   15s
+  3019   647 35208.3778  270   27 36011.7520 34656.8183  3.76%   7.5   20s
+  4731   971     cutoff  415      36011.7520 34656.8183  3.76%   6.3   25s
+  6059  2086 35995.1494  717   15 36011.7520 34656.8183  3.76%   5.6   30s
+
+Cutting planes:
+  MIR: 2
+
+Explored 6430 nodes (35983 simplex iterations) in 30.03 seconds (52.39 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 8: 36011.8 36045.5 36045.5 ... 36120.1
+
+Time limit reached
+Best objective 3.601175203515e+04, best bound 3.465681827084e+04, gap 3.7625%
+
+=== PAIRED COMPARISON ===
+       case     status  mip_gap  airborne_seconds  hold_seconds  total_distance_km  total_fuel_kg    objective
+holding_off TIME_LIMIT 0.040561            2000.0           0.0         214.125491     505.263751 36120.144863
+ holding_on TIME_LIMIT 0.037625            2000.0           0.0         214.104699     501.663010 36011.752035
+
+Holding ON minus OFF: fuel -3.60 kg; airborne time +0 s; distance -0.02 km.
+Feasible incumbent comparison, not a proven optimal saving. Holding ON may choose zero holds. No holds were selected: differences reflect solver incumbents, not demonstrated holding benefits.
+Results: D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\v182_alt_final_test\smoke_one_flight_30s\w_alt_final_0
+
+########## w_alt_final = 1 ##########
+ === PROBLEM SETUP ===
+
+====================================================
+  CLUSTER SELECTION  (query: 08:11 UTC, window: 15 min)
+====================================================
+  Time span : 2023-12-22 08:10:01 ¡ú 08:10:01 UTC  (0.0 min)
+  Flights   : 1
+   entry_utc               acId        entry_x       entry_y  entry_z  entry_epoch_s        exit_x      exit_y      exit_z  exit_epoch_s  flight_entry_timestep
+08:10:01 UTC DAL1120_KMSNtoKDTW -227097.574537 121040.690954   8229.6            0.0 -49377.675828 53123.78628 3956.196963         912.0                      0
+====================================================
+
+Shared UTC epoch: 2023-12-22 08:10:01 UTC (first entry)
+Grid step size  : 400s  (7 min per step)
+Time steps      : 7 per flight; k=0 is each flight's own entry. Latest horizon end: 2023-12-22 08:50:01
+max_entry_k=0, horizon=6 extra steps...
+
+ === MILP OPTIMIZATION ===
+Set parameter OutputFlag to value 1
+Set parameter NonConvex to value 0
+Set parameter TimeLimit to value 30
+Set parameter MIPGap to value 0.01
+Set parameter Threads to value 4
+Set parameter OutputFlag to value 1
+Set parameter LogToConsole to value 1
+Warning for adding constraints: zero or small (< 1e-13) coefficients, ignored
+Set parameter TimeLimit to value 30
+Set parameter LogFile to value "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\v182_alt_final_test\smoke_one_flight_30s\w_alt_final_1\holding_off\initialization.log"
+Set parameter MIPFocus to value 1
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (win64 - Windows 11.0 (22000.2))
+
+CPU model: 12th Gen Intel(R) Core(TM) i7-1260P, instruction set [SSE2|AVX|AVX2]
+Thread count: 12 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  30
+MIPGap  0.01
+MIPFocus  1
+NonConvex  0
+Threads  4
+
+Optimize a model with 369 rows, 16270 columns and 1055 nonzeros
+Model fingerprint: 0x1f8a9c73
+Model has 86 simple general constraints
+  6 MAX, 18 ABS, 56 INDICATOR, 6 PWL
+Variable types: 3550 continuous, 12720 integer (12719 binary)
+Coefficient statistics:
+  Matrix range     [5e-04, 1e+07]
+  Objective range  [1e-01, 4e+03]
+  Bounds range     [3e-01, 1e+04]
+  RHS range        [1e+00, 2e+05]
+  PWLCon x range   [3e+01, 1e+04]
+  PWLCon y range   [3e-01, 6e-01]
+  GenCon rhs range [4e+04, 2e+05]
+  GenCon coe range [4e-01, 1e+04]
+Presolve added 181 rows and 0 columns
+Presolve removed 0 rows and 14258 columns
+Presolve time: 0.05s
+Presolved: 550 rows, 2012 columns, 27391 nonzeros
+Variable types: 1763 continuous, 249 integer (213 binary)
+
+Root relaxation: objective 2.404943e+04, 196 iterations, 0.01 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 24049.4261    0   15          - 24049.4261      -     -    0s
+     0     0 24049.4261    0   25          - 24049.4261      -     -    0s
+     0     0 24049.4261    0   25          - 24049.4261      -     -    0s
+     0     0 24049.4261    0   16          - 24049.4261      -     -    0s
+H    0     0                    25937.931220 24049.4261  7.28%     -    0s
+H    0     0                    24710.978919 24049.4261  2.68%     -    0s
+     0     0 24710.9789    0   22 24710.9789 24710.9789  0.00%     -    0s
+
+Cutting planes:
+  Gomory: 5
+  Cover: 1
+  MIR: 1
+
+Explored 1 nodes (310 simplex iterations) in 0.31 seconds (0.25 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 2: 24711 25937.9 
+
+Optimal solution found (tolerance 1.00e-02)
+Best objective 2.471097891878e+04, best bound 2.471097891878e+04, gap 0.0000%
+Set parameter LogFile to value "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\v182_alt_final_test\smoke_one_flight_30s\w_alt_final_1\holding_off\solver.log"
+
+=== HOLDING_OFF | same weather: W1: 400-800s since first entry ===
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (win64 - Windows 11.0 (22000.2))
+
+CPU model: 12th Gen Intel(R) Core(TM) i7-1260P, instruction set [SSE2|AVX|AVX2]
+Thread count: 12 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  30
+MIPGap  0.01
+NonConvex  0
+Threads  4
+
+Optimize a model with 3649 rows, 16270 columns and 80045 nonzeros
+Model fingerprint: 0xa94027ad
+Model has 92 simple general constraints
+  6 MAX, 18 ABS, 62 INDICATOR, 6 PWL
+Variable types: 3550 continuous, 12720 integer (12719 binary)
+Coefficient statistics:
+  Matrix range     [5e-04, 1e+07]
+  Objective range  [1e-01, 4e+03]
+  Bounds range     [3e-01, 1e+04]
+  RHS range        [1e+00, 2e+05]
+  PWLCon x range   [3e+01, 1e+04]
+  PWLCon y range   [3e-01, 6e-01]
+  GenCon rhs range [4e+04, 2e+05]
+  GenCon coe range [4e-01, 1e+04]
+
+Warning: Completing partial solution with 12672 unfixed non-continuous variables out of 12720
+User MIP start produced solution with objective 44174.1 (0.80s)
+Loaded user MIP start with objective 44174.1
+
+Presolve added 186 rows and 1670 columns
+Presolve time: 0.46s
+Presolved: 3835 rows, 17940 columns, 109524 nonzeros
+Variable types: 5020 continuous, 12920 integer (12884 binary)
+Deterministic concurrent LP optimizer: primal and dual simplex
+Showing primal log only...
+
+Concurrent spin time: 0.01s
+
+Solved with dual simplex
+
+Root relaxation: objective 3.157044e+04, 753 iterations, 0.10 seconds (0.11 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 31570.4418    0   43 44174.0789 31570.4418  28.5%     -    1s
+H    0     0                    44098.147879 31570.4418  28.4%     -    1s
+H    0     0                    43781.213539 31570.4418  27.9%     -    1s
+H    0     0                    43778.439203 31570.4418  27.9%     -    1s
+H    0     0                    43773.265974 31570.4418  27.9%     -    1s
+     0     0 31581.7105    0   47 43773.2660 31581.7105  27.9%     -    1s
+     0     0 31672.2152    0   47 43773.2660 31672.2152  27.6%     -    2s
+H    0     0                    43232.904833 31672.2152  26.7%     -    3s
+H    0     0                    42860.718625 31672.2152  26.1%     -    3s
+H    0     0                    42583.890218 31672.2152  25.6%     -    3s
+H    0     0                    42576.017988 31672.2152  25.6%     -    3s
+H    0     0                    42519.277472 31688.9960  25.5%     -    3s
+H    0     0                    42509.333380 31688.9960  25.5%     -    3s
+H    0     0                    42448.629273 31688.9960  25.3%     -    3s
+     0     0 31688.9960    0   56 42448.6293 31688.9960  25.3%     -    3s
+     0     0 31694.6762    0   55 42448.6293 31694.6762  25.3%     -    3s
+     0     0 31694.6762    0   55 42448.6293 31694.6762  25.3%     -    3s
+     0     0 31704.1907    0   54 42448.6293 31704.1907  25.3%     -    3s
+     0     0 31721.2598    0   56 42448.6293 31721.2598  25.3%     -    3s
+     0     0 31721.2598    0   58 42448.6293 31721.2598  25.3%     -    3s
+     0     0 31928.4239    0   61 42448.6293 31928.4239  24.8%     -    3s
+     0     0 31930.8167    0   60 42448.6293 31930.8167  24.8%     -    3s
+     0     0 31931.0498    0   60 42448.6293 31931.0498  24.8%     -    3s
+     0     0 31934.6364    0   60 42448.6293 31934.6364  24.8%     -    4s
+     0     0 31934.8800    0   60 42448.6293 31934.8800  24.8%     -    4s
+     0     0 31934.8800    0   60 42448.6293 31934.8800  24.8%     -    4s
+     0     0 31935.5228    0   59 42448.6293 31935.5228  24.8%     -    4s
+     0     0 31935.8936    0   61 42448.6293 31935.8936  24.8%     -    4s
+     0     0 31936.3449    0   62 42448.6293 31936.3449  24.8%     -    4s
+     0     0 31936.4871    0   60 42448.6293 31936.4871  24.8%     -    4s
+     0     0 31937.1132    0   62 42448.6293 31937.1132  24.8%     -    4s
+     0     0 31937.1132    0   63 42448.6293 31937.1132  24.8%     -    4s
+     0     0 31938.5340    0   62 42448.6293 31938.5340  24.8%     -    4s
+     0     0 31939.3092    0   62 42448.6293 31939.3092  24.8%     -    4s
+     0     0 31939.3479    0   62 42448.6293 31939.3479  24.8%     -    4s
+     0     0 31939.6702    0   63 42448.6293 31939.6702  24.8%     -    4s
+     0     0 31939.6757    0   63 42448.6293 31939.6757  24.8%     -    4s
+     0     0 31942.2930    0   64 42448.6293 31942.2930  24.8%     -    4s
+     0     0 31942.6507    0   66 42448.6293 31942.6507  24.7%     -    4s
+     0     0 31942.6865    0   67 42448.6293 31942.6865  24.7%     -    4s
+     0     0 31943.6384    0   66 42448.6293 31943.6384  24.7%     -    5s
+     0     0 31943.6657    0   66 42448.6293 31943.6657  24.7%     -    5s
+     0     0 31943.7041    0   66 42448.6293 31943.7041  24.7%     -    5s
+H    0     0                    42111.248492 31943.7041  24.1%     -    5s
+     0     0 31943.7041    0   66 42111.2485 31943.7041  24.1%     -    5s
+H    0     0                    41793.142867 31943.7041  23.6%     -    5s
+     0     0 31943.8455    0   66 41793.1429 31943.8455  23.6%     -    5s
+     0     0 31943.8455    0   57 41793.1429 31943.8455  23.6%     -    5s
+     0     2 31943.8468    0   55 41793.1429 31943.8468  23.6%     -    6s
+H  481   404                    41441.373471 37128.4513  10.4%   7.5    6s
+  1160   938 38691.7738   39   57 41441.3735 37968.6295  8.38%   6.1   11s
+H 1166   894                    40850.915635 37968.6295  7.06%   6.1   12s
+H 1166   849                    40829.284543 37968.6295  7.01%   6.1   12s
+H 1166   807                    40828.926074 37968.6295  7.01%   6.1   12s
+H 1166   766                    40655.079797 37968.6295  6.61%   6.1   12s
+H 1167   729                    40588.439921 37968.6295  6.45%   6.1   12s
+H 1167   692                    40550.761745 37968.6295  6.37%   6.1   12s
+  1427   687 39828.6925   58   31 40550.7617 38047.0569  6.17%   7.8   15s
+H 1472   651                    40237.982538 38047.0569  5.44%   7.9   16s
+  2378   611 infeasible  164      40237.9825 38047.0569  5.44%   6.2   20s
+H 2379   577                    40147.205534 38047.0569  5.23%   6.2   20s
+H 3031   497                    40096.286314 38047.0569  5.11%   5.5   22s
+  4022  1112 39445.7829  337   22 40096.2863 38047.0569  5.11%   4.8   25s
+H 4027  1110                    40064.283856 38047.0569  5.03%   4.8   25s
+H 4388  1304                    39874.730511 38047.0569  4.58%   4.7   26s
+H 4474  1421                    39868.781508 38047.0569  4.57%   4.7   28s
+  5019  1811 39489.0936  439   17 39868.7815 38047.0569  4.57%   4.5   30s
+
+Cutting planes:
+  Gomory: 2
+  Lift-and-project: 2
+  Cover: 3
+  Implied bound: 6
+  MIR: 18
+  Flow cover: 2
+  Relax-and-lift: 1
+
+Explored 5237 nodes (24581 simplex iterations) in 30.02 seconds (48.31 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 10: 39868.8 39874.7 40064.3 ... 40828.9
+
+Time limit reached
+Best objective 3.986878150790e+04, best bound 3.804705691131e+04, gap 4.5693%
+Set parameter LogFile to value "D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\v182_alt_final_test\smoke_one_flight_30s\w_alt_final_1\holding_on\solver.log"
+
+=== HOLDING_ON | same weather: W1: 400-800s since first entry ===
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (win64 - Windows 11.0 (22000.2))
+
+CPU model: 12th Gen Intel(R) Core(TM) i7-1260P, instruction set [SSE2|AVX|AVX2]
+Thread count: 12 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  30
+MIPGap  0.01
+NonConvex  0
+Threads  4
+
+Optimize a model with 3649 rows, 16270 columns and 80045 nonzeros
+Model fingerprint: 0xb4d539f2
+Model has 92 simple general constraints
+  6 MAX, 18 ABS, 62 INDICATOR, 6 PWL
+Variable types: 3550 continuous, 12720 integer (12719 binary)
+Coefficient statistics:
+  Matrix range     [5e-04, 1e+07]
+  Objective range  [1e-01, 4e+03]
+  Bounds range     [3e-01, 1e+04]
+  RHS range        [1e+00, 2e+05]
+  PWLCon x range   [3e+01, 1e+04]
+  PWLCon y range   [3e-01, 6e-01]
+  GenCon rhs range [4e+04, 2e+05]
+  GenCon coe range [4e-01, 1e+04]
+
+Loaded user MIP start with objective 39868.8
+MIP start from previous solve produced solution with objective 39560.8 (0.14s)
+MIP start from previous solve produced solution with objective 39551.1 (0.15s)
+Loaded MIP start from previous solve with objective 39551.1
+
+Presolve added 270 rows and 1691 columns
+Presolve time: 0.52s
+Presolved: 3919 rows, 17961 columns, 112303 nonzeros
+Variable types: 5029 continuous, 12932 integer (12896 binary)
+Deterministic concurrent LP optimizer: primal and dual simplex
+Showing primal log only...
+
+Concurrent spin time: 0.01s
+
+Solved with dual simplex
+
+Root relaxation: objective 2.938714e+04, 800 iterations, 0.15 seconds (0.11 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 29387.1405    0   50 39551.0541 29387.1405  25.7%     -    1s
+     0     0 29415.6509    0   66 39551.0541 29415.6509  25.6%     -    1s
+     0     0 30316.3534    0   68 39551.0541 30316.3534  23.3%     -    2s
+H    0     0                    39550.838145 30316.3534  23.3%     -    3s
+H    0     0                    39544.423688 30384.2371  23.2%     -    3s
+H    0     0                    39543.304393 30384.2371  23.2%     -    3s
+     0     0 31688.2687    0   67 39543.3044 31688.2687  19.9%     -    3s
+H    0     0                    39536.499907 31688.2687  19.9%     -    3s
+H    0     0                    39523.738506 31688.2687  19.8%     -    3s
+     0     0 31694.7162    0   70 39523.7385 31694.7162  19.8%     -    3s
+     0     0 31694.7162    0   69 39523.7385 31694.7162  19.8%     -    3s
+     0     0 31694.7162    0   69 39523.7385 31694.7162  19.8%     -    3s
+     0     0 31694.7162    0   70 39523.7385 31694.7162  19.8%     -    3s
+     0     0 31694.7162    0   71 39523.7385 31694.7162  19.8%     -    3s
+     0     0 31694.7162    0   71 39523.7385 31694.7162  19.8%     -    3s
+     0     0 31694.7162    0   63 39523.7385 31694.7162  19.8%     -    4s
+     0     2 31694.7162    0   61 39523.7385 31694.7162  19.8%     -    4s
+   288   211 38180.5885   65   45 39523.7385 38064.1238  3.69%  10.7    5s
+H 1247   875                    39432.114479 38064.1238  3.47%   5.3    6s
+  1250   876 39189.5786  204   43 39432.1145 38064.1238  3.47%   5.2   10s
+H 1267   845                    39426.413934 38064.1238  3.46%   6.9   12s
+H 1644   729                    39418.039058 38064.1238  3.43%   7.6   14s
+  1734   703 38872.0271   89   18 39418.0391 38064.1238  3.43%   7.5   15s
+  2562   431 infeasible  188      39418.0391 38064.1238  3.43%   6.4   20s
+H 2573   386                    39406.258912 38064.1238  3.41%   6.4   20s
+H 2875   260                    39399.106680 38064.1238  3.39%   6.2   21s
+  3842   488 38706.7455  423   17 39399.1067 38064.1238  3.39%   5.5   25s
+H 3849   497                    39391.478013 38064.1238  3.37%   5.5   25s
+  5430  1155 39160.3248 1125   15 39391.4780 38064.1238  3.37%   4.7   30s
+
+Cutting planes:
+  Flow cover: 1
+
+Explored 5463 nodes (27198 simplex iterations) in 30.03 seconds (49.70 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 10: 39391.5 39399.1 39406.3 ... 39544.4
+
+Time limit reached
+Best objective 3.939147801325e+04, best bound 3.806412381187e+04, gap 3.3696%
+
+=== PAIRED COMPARISON ===
+       case     status  mip_gap  airborne_seconds  hold_seconds  total_distance_km  total_fuel_kg    objective
+holding_off TIME_LIMIT 0.045693            2000.0           0.0         215.494150     511.861781 39868.781508
+ holding_on TIME_LIMIT 0.033696            2000.0           0.0         214.005085     502.235869 39391.478013
+
+Holding ON minus OFF: fuel -9.63 kg; airborne time +0 s; distance -1.49 km.
+Feasible incumbent comparison, not a proven optimal saving. Holding ON may choose zero holds. No holds were selected: differences reflect solver incumbents, not demonstrated holding benefits.
+Results: D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\v182_alt_final_test\smoke_one_flight_30s\w_alt_final_1
+
+Summary: D:\Folder\3. Files\U-M\Year 2\Semester 1\U-M Lessons\FAA FAST Project\FAA-Fast-UMich\8_Deliverable_Kuang\Experiments\v182_alt_final_test\smoke_one_flight_30s\summary.md

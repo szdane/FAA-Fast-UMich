@@ -1,0 +1,17 @@
+{
+  "script": "main_v18.2.py",
+  "script_sha256": "2b1639d57f8751ebe1e0e71b8b474ec886efa763ad3d15daa973c6951d5f8a58",
+  "wall_active_seconds": 1200.0,
+  "wall_near_km": 16.0,
+  "wall_depth_km": 44.0,
+  "wall_half_width_km": 300.0,
+  "mip_gap_override": 0.01,
+  "script_args": [
+    "--flight-count",
+    "1",
+    "--weather-regions",
+    "1",
+    "--time-limit",
+    "900"
+  ]
+}

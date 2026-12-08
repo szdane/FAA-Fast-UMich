@@ -1,0 +1,13 @@
+{
+  "script": "main_v18.4.py",
+  "script_sha256": "898609dc3647f5ca4248449e21a8f0f5569822955bb06cb9cdf78a794db173a7",
+  "wall_active_seconds": 1600.0,
+  "wall_near_km": 16.0,
+  "wall_depth_km": 44.0,
+  "wall_half_width_km": 300.0,
+  "mip_gap_override": 0.02,
+  "script_args": [
+    "--time-step",
+    "240"
+  ]
+}
