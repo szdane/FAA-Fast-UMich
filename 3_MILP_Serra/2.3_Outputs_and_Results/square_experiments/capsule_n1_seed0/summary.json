@@ -1,0 +1,49 @@
+{
+  "mode": "capsule",
+  "shape": "square",
+  "flights": 1,
+  "steps": 161,
+  "horizon_minutes": 800.0,
+  "dt": 300.0,
+  "weather": false,
+  "seed": 0,
+  "threads": 4,
+  "build_seconds": 0.05911291600205004,
+  "status": 2,
+  "solutions": 5,
+  "variables": 3221,
+  "binaries": 1135,
+  "quadratic_constraints": 960,
+  "general_constraints": 2880,
+  "flight_ids": [
+    "AAL1339_KDFWtoKDTW"
+  ],
+  "entry_indices": [
+    0
+  ],
+  "solve_wall_seconds": 0.7325303329853341,
+  "cuts": 0,
+  "rounds": [
+    {
+      "iteration": 0,
+      "runtime": 0.730522871017456,
+      "objective": 6.808557198255869,
+      "gap": 0.0,
+      "conflicts": 0,
+      "minimum_normalized_clearance": null
+    }
+  ],
+  "validation": {
+    "checked_intervals": 0,
+    "minimum_normalized_clearance": null,
+    "conflicts": [],
+    "passed": true,
+    "tolerance": 1e-05
+  },
+  "objective": 6.808557198255869,
+  "bound": 6.808557198255869,
+  "gap": 0.0,
+  "constraint_violation": 6.544279142298926e-11,
+  "bound_violation": 0.0,
+  "integrality_violation": 0.0
+}

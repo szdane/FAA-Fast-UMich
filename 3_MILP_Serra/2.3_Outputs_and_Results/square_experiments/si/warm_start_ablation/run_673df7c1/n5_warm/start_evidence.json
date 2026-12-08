@@ -1,0 +1,9 @@
+{
+  "loaded": true,
+  "log_lines": [
+    "User MIP start produced solution with objective 763.379 (0.12s)",
+    "User MIP start produced solution with objective 763.379 (0.12s)",
+    "Loaded user MIP start with objective 763.379"
+  ],
+  "interpretation": "Gurobi loaded a completed user MIP start."
+}

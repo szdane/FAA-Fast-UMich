@@ -1,0 +1,99 @@
+{
+  "mode": "capsule",
+  "formulation": "si-unit-vector-v1",
+  "units": "metres_seconds",
+  "position_units": "m",
+  "time_units": "s",
+  "horizontal_separation_m": 152.4,
+  "vertical_separation_m": 30.48,
+  "shape": "square",
+  "flights": 3,
+  "steps": 161,
+  "horizon_minutes": 800.0,
+  "dt": 300.0,
+  "weather": false,
+  "weather_scenario": null,
+  "seed": 0,
+  "threads": 4,
+  "build_seconds": 0.7229555829544552,
+  "time_limit_seconds": 300.0,
+  "status": 2,
+  "solutions": 3,
+  "variables": 18327,
+  "binaries": 11094,
+  "quadratic_constraints": 3378,
+  "general_constraints": 12648,
+  "flight_ids": [
+    "AAL1436_KPHLtoKDTW",
+    "AAL1358_KCLTtoKDTW",
+    "AAL1339_KDFWtoKDTW"
+  ],
+  "entry_indices": [
+    0,
+    39,
+    40
+  ],
+  "epoch": "2023-12-22 14:50:17",
+  "warm_start": {
+    "source": "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_start_ablation/run_673df7c1/timing_repeats/n3_warm/warm_starts/246829365cc3fd95/start.json",
+    "shared_variables": 1974,
+    "fixed_positions": 0,
+    "auxiliary_variables": "Unspecified; Gurobi must complete the partial start",
+    "applied": true,
+    "generated": true,
+    "generation": {
+      "saved": true,
+      "status": 2,
+      "solutions": 1,
+      "time_limit_seconds": 60.0,
+      "build_seconds": 0.04979879199527204,
+      "solve_wall_seconds": 0.22170383302727714,
+      "cuts": 0,
+      "rounds": [
+        {
+          "iteration": 0,
+          "runtime": 0.21990609169006348,
+          "objective": 474.47034671917885,
+          "gap": 0.0,
+          "conflicts": 0,
+          "minimum_normalized_clearance": 987.3699289319661
+        }
+      ],
+      "validation": {
+        "checked_intervals": 4,
+        "minimum_normalized_clearance": 987.3699289319661,
+        "conflicts": [],
+        "passed": true,
+        "tolerance": 1e-05
+      },
+      "objective": 474.47034671917885
+    },
+    "preparation_seconds": 0.281879874994047
+  },
+  "fixed_trajectory": false,
+  "solve_wall_seconds": 3.1077728749951348,
+  "cuts": 0,
+  "rounds": [
+    {
+      "iteration": 0,
+      "runtime": 3.1046619415283203,
+      "objective": 474.4703467191789,
+      "gap": 0.0,
+      "conflicts": 0,
+      "minimum_normalized_clearance": 1140.431963089265
+    }
+  ],
+  "validation": {
+    "checked_intervals": 4,
+    "minimum_normalized_clearance": 1140.431963089265,
+    "conflicts": [],
+    "passed": true,
+    "tolerance": 1e-05
+  },
+  "objective": 474.4703467191789,
+  "bound": 474.47034671917856,
+  "gap": 0.0,
+  "constraint_violation": 5.667772385214992e-07,
+  "bound_violation": 1.4551915228366852e-11,
+  "integrality_violation": 0.0
+}

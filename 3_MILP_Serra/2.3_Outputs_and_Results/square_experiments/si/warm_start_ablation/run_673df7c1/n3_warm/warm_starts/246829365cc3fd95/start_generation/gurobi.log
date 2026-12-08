@@ -1,0 +1,50 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Mon Dec  7 13:12:17 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_start_ablation/run_673df7c1/n3_warm/warm_starts/246829365cc3fd95/start_generation/gurobi.log"
+Set parameter TimeLimit to value 5.9999999458028469e+01
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  5.9999999458028469e+01
+NonConvex  2
+Threads  4
+
+Optimize a model with 1910 rows, 6564 columns and 7071 nonzeros (Min)
+Model fingerprint: 0x0c5cb2e2
+Model has 1604 linear objective coefficients and an objective constant of 2.6733333333333218e+02
+Model has 4590 simple general constraints
+  1203 ABS, 3387 INDICATOR
+Variable types: 3855 continuous, 2709 integer (2709 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 8e+04]
+  Objective range  [5e-04, 7e-01]
+  Bounds range     [1e+00, 1e+07]
+  RHS range        [1e+00, 3e+05]
+  GenCon rhs range [3e+01, 2e+02]
+  GenCon coe range [1e+00, 1e+00]
+
+Presolve added 4737 rows and 250 columns
+Presolve time: 0.10s
+Presolved: 6647 rows, 6814 columns, 22260 nonzeros
+Presolved model has 1855 SOS constraint(s)
+Variable types: 4249 continuous, 2565 integer (2565 binary)
+
+Root relaxation: objective 4.740900e+02, 6200 iterations, 0.15 seconds (0.37 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0  474.09000    0    1          -  474.09000      -     -    0s
+H    0     0                     474.4703467  474.09000  0.08%     -    0s
+
+Explored 1 nodes (6200 simplex iterations) in 0.39 seconds (0.59 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 1: 474.47 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 4.744703467192e+02, best bound 4.744703467192e+02, gap 0.0000%

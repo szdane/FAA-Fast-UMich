@@ -9,14 +9,33 @@ Times are UTC throughout — no timezone conversion happens anywhere.
 
 ## MILP integration
 
-`3_MILP_Serra/2.1_MILP/2.1.2_MILP/milp_multiple_Debug.py` contains the
-weather loading and exclusion constraints directly. Its `load_weather_frames`
-function invokes `cwam_weather.run_cwam` with
+Both `milp_multiple_Debug.py` and `milp_multiple_Debug_SI.py` in
+`3_MILP_Serra/2.1_MILP/2.1.2_MILP/` use the shared loading, exclusion and plot
+helpers in `5_Weather/cwam_milp.py`. Its `load_weather_frames` function invokes
+`cwam_weather.run_cwam` with
 `return_data=True`. This replaces the fake weather CSV inputs. The weather
 window follows the earliest selected flight entry through the **full model
 horizon** (48,000 seconds by default), rather than only the recorded
 flight exits. Naive flight timestamps are assumed UTC. Frames use five-minute
 UTC boundaries and requests are split across calendar dates when necessary.
+
+To reuse processed weather, add `--reuse-weather` to either MILP script:
+
+```bash
+python3 3_MILP_Serra/2.1_MILP/2.1.2_MILP/milp_multiple_Debug.py \
+  --reuse-weather --separation-mode discrete-validation --shape square --time-limit 60
+```
+
+This reads existing per-time/per-level CSVs and daily manifests from
+`5_Weather/output/` (or `CWAM_OPTIONS["output_dir"]`), without downloading radar
+files, recalculating cell metrics, or rewriting weather output. The local
+airport/STAR reference tables still supply the TRACON polygon. Saved data must
+cover the full model horizon and match the grid, probability settings, and
+evaluated altitude levels. Missing files, incomplete snapshots, or mismatched
+settings stop the run with an error; reuse never silently generates new weather.
+Legacy manifests cannot verify the contents of custom probability tables, so
+reuse currently requires the default table. Normal runs without this flag
+reuse raw radar downloads but recompute the CWAM cells.
 
 For a shorter square-separation test with plots, run from the repository root
 using a Python environment with the MILP/weather dependencies and a working
@@ -58,14 +77,36 @@ Configure `WEATHER_AIRPORT`, `WEATHER_STEP_MINUTES`, `WEATHER_EPS_DEG`, and
 the evaluated flight levels and the probability table, retain their defaults
 unless supplied in `CWAM_OPTIONS`.
 
-For each timestamp, the MILP script takes the union of cells marked `infeasible`
+The SI CLI supports the same weather replay and plotting flags, with weather
+enabled by default:
+
+```bash
+3_MILP_Serra/.venv/bin/python \
+  3_MILP_Serra/2.1_MILP/2.1.2_MILP/milp_multiple_Debug_SI.py \
+  --shape square --horizon-minutes 60 --time-limit 300 --plot \
+  --weather-start 2026-09-03T19:00:00Z
+```
+
+Use `--no-weather` for an offline run, including `--build-only`. The SI
+programmatic `build_model` stays offline; `add_weather_to_model` attaches CWAM.
+The SI script converts geographic cells to conservative east/north bounding
+boxes in the trajectory projection, including curved-edge extrema. It pads
+edge samples (at most 20 m apart) by a projection stretch bound, then applies
+an additional 10 m clearance. It uses the same time/altitude policy below.
+Its plots use metre axes and show the actual constrained boxes; summaries and
+warm starts identify the weather scenario, and `weather_frames.json` records
+the projected bounds. Weather-free experiment runners remain unchanged.
+See `3_MILP_Serra/2.1_MILP/2.1.2_MILP/SI_MIGRATION.md` for feature parity.
+
+For each timestamp, both scripts take the union of cells marked `infeasible`
 at **any evaluated flight level**, removes duplicate bounds, and blocks their
 latitude/longitude rectangles at every altitude. This is a conservative
 horizontal exclusion; the optimizer cannot climb over a blocked cell. Only
 cells supplied by CWAM's pre-TRACON grid are covered.
 
 Gurobi indicator constraints require a waypoint to lie south, north, west,
-or east of each blocked rectangle, with `WEATHER_EPS_DEG` clearance. Each
+or east of each blocked rectangle, with `WEATHER_EPS_DEG` clearance in the
+geographic model or `WEATHER_EPS_M` in the SI model. Each
 straight segment is split at weather-frame boundaries, and both ends of each
 portion must satisfy the **same exterior side**. This prevents crossings
 between waypoints but can exclude some clear diagonal paths around corners.
@@ -83,6 +124,12 @@ python3 -m unittest discover -s 5_Weather -p 'test_cwam_milp.py' -v
 
 These checks evaluate the generated indicator disjunctions on fixed
 trajectories and mock CWAM results, without downloads or a Gurobi license.
+SI projection, licensed solver and CLI checks also use mock CWAM (no downloads):
+
+```bash
+MPLCONFIGDIR=/tmp/faa-mpl-cache 3_MILP_Serra/.venv/bin/python \
+  -m unittest discover -s 3_MILP_Serra/2.1_MILP/2.1.2_MILP -p test_si_weather.py -v
+```
 
 ## Quick start
 

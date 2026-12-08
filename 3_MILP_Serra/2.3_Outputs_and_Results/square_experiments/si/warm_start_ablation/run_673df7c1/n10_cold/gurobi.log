@@ -1,0 +1,87 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Mon Dec  7 13:23:07 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_start_ablation/run_673df7c1/n10_cold/gurobi.log"
+Set parameter TimeLimit to value 2.9999999966600444e+02
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  2.9999999966600444e+02
+NonConvex  2
+Threads  4
+
+Optimize a model with 18902 rows, 57258 columns and 64429 nonzeros (Min)
+Model fingerprint: 0xcc2aff17
+Model has 2676 linear objective coefficients and an objective constant of 4.4600000000000392e+02
+Model has 9375 quadratic constraints
+Model has 37510 simple general constraints
+  2007 ABS, 35503 INDICATOR
+Variable types: 19689 continuous, 37569 integer (37569 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 8e+04]
+  QMatrix range    [1e+00, 1e+00]
+  QLMatrix range   [1e+00, 1e+00]
+  Objective range  [5e-04, 7e-01]
+  Bounds range     [1e+00, 2e+07]
+  RHS range        [1e+00, 3e+05]
+  QRHS range       [1e+00, 1e+00]
+  GenCon rhs range [1e-03, 2e+02]
+  GenCon coe range [1e+00, 1e+00]
+
+Presolve added 31888 rows and 13919 columns
+Presolve time: 0.49s
+Presolved: 119634 rows, 85452 columns, 377254 nonzeros
+Presolved model has 22383 SOS constraint(s)
+Presolved model has 15612 bilinear constraint(s)
+
+Solving non-convex MIQCP to global optimality
+
+Variable types: 51062 continuous, 34390 integer (34390 binary)
+
+Deterministic concurrent LP optimizer: primal and dual simplex (primal and dual model)
+Showing primal log only...
+
+Root relaxation presolved: 20246 rows, 13439 columns, 70104 nonzeros
+
+Concurrent spin time: 0.01s
+
+Solved with dual simplex
+
+Root relaxation: objective 1.476248e+03, 8546 iterations, 0.24 seconds (0.38 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 1476.24844    0 12572          - 1476.24844      -     -    1s
+     0     0 1478.47879    0 11576          - 1478.47879      -     -    4s
+     0     0 1484.41800    0 11539          - 1484.41800      -     -    7s
+     0     0 1484.41800    0 9902          - 1484.41800      -     -    7s
+     0     0 1484.41800    0 9903          - 1484.41800      -     -    8s
+     0     0 1484.41800    0 9566          - 1484.41800      -     -    9s
+     0     0 1484.41800    0 9629          - 1484.41800      -     -    9s
+     0     0 1484.41800    0 9332          - 1484.41800      -     -   10s
+     0     0 1484.41800    0 9434          - 1484.41800      -     -   11s
+     0     0 1484.41800    0 9183          - 1484.41800      -     -   11s
+     0     0 1484.41800    0 9183          - 1484.41800      -     -   12s
+     0     2 1484.41800    0 9183          - 1484.41800      -     -   16s
+     1     4 1484.41800    1 9183          - 1484.41800      -   1.0  155s
+     3     8 1484.41800    2 9311          - 1484.41800      -  83.3  427s
+
+Cutting planes:
+  Gomory: 4
+  Cover: 6
+  Implied bound: 5967
+  MIR: 3
+  RLT: 3444
+  Relax-and-lift: 9
+
+Explored 7 nodes (33398 simplex iterations) in 427.49 seconds (264.98 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 0
+
+Time limit reached
+Best objective -, best bound 1.484417997803e+03, gap -

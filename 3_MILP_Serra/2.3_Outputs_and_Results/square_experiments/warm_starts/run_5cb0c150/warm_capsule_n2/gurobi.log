@@ -1,0 +1,80 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Mon Nov 16 12:16:30 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/warm_starts/run_5cb0c150/warm_capsule_n2/gurobi.log"
+Set parameter TimeLimit to value 2.9999999954202212e+02
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  2.9999999954202212e+02
+NonConvex  2
+Threads  4
+
+Optimize a model with 9149 rows, 11733 columns and 47415 nonzeros (Min)
+Model fingerprint: 0x3035cad1
+Model has 1280 linear objective coefficients and an objective constant of 2.1333333333333246e+02
+Model has 4321 quadratic constraints
+Model has 5760 simple general constraints
+  960 ABS, 4800 INDICATOR
+Model has 320 function constraints treated as nonlinear
+  320 POW
+Variable types: 5132 continuous, 6601 integer (6601 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+05]
+  QMatrix range    [1e+00, 2e+00]
+  QLMatrix range   [8e-02, 1e+05]
+  Objective range  [2e-04, 1e+00]
+  Bounds range     [1e+00, 1e+08]
+  RHS range        [4e-01, 3e+05]
+  QRHS range       [9e+04, 3e+05]
+  GenCon rhs range [1e-06, 1e-03]
+  GenCon coe range [1e+00, 1e+00]
+  NLCon coe range  [1e+00, 1e+00]
+
+Warning: Completing partial solution with 6251 unfixed non-continuous variables out of 6601
+User MIP start produced solution with objective 12.9755 (0.04s)
+User MIP start produced solution with objective 12.9755 (0.05s)
+User MIP start produced solution with objective 12.9755 (0.05s)
+Loaded user MIP start with objective 12.9755
+
+Presolve added 5587 rows and 0 columns
+Presolve removed 0 rows and 107 columns
+Presolve time: 0.16s
+Presolved: 33440 rows, 14981 columns, 126865 nonzeros
+Presolved model has 4962 bilinear constraint(s)
+Presolved model has 320 nonlinear constraint(s)
+
+Solving non-convex MINLP to global optimality
+
+Variable types: 8473 continuous, 6508 integer (6508 binary)
+
+Deterministic concurrent LP optimizer: primal and dual simplex (primal and dual model)
+Showing primal log only...
+
+Root relaxation presolved: 26832 rows, 12388 columns, 114839 nonzeros
+
+Warning: 1 variables dropped from basis
+Warning: switch to quad precision
+Concurrent spin time: 0.06s
+
+Solved with dual simplex
+
+Root relaxation: cutoff, 9633 iterations, 0.31 seconds (0.80 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0     cutoff    0        12.97546   12.97546  0.00%     -    0s
+
+Explored 1 nodes (9633 simplex iterations) in 0.66 seconds (1.69 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 2: 12.9755 12.9755 
+
+Optimal solution found (tolerance 1.00e-04)
+Warning: max constraint violation (1.0000e-06) exceeds tolerance
+Warning: max general constraint violation (1.0000e-06) exceeds tolerance
+Best objective 1.297545901166e+01, best bound 1.297545901166e+01, gap 0.0000%

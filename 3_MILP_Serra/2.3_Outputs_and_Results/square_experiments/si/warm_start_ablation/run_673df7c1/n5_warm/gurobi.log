@@ -1,0 +1,77 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Mon Dec  7 13:22:54 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_start_ablation/run_673df7c1/n5_warm/gurobi.log"
+Set parameter TimeLimit to value 2.9999999937496614e+02
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  2.9999999937496614e+02
+NonConvex  2
+Threads  4
+
+Optimize a model with 14034 rows, 53586 columns and 60638 nonzeros (Min)
+Model fingerprint: 0xca4c3ac1
+Model has 2768 linear objective coefficients and an objective constant of 4.6133333333333769e+02
+Model has 9720 quadratic constraints
+Model has 38710 simple general constraints
+  2076 ABS, 36634 INDICATOR
+Variable types: 16287 continuous, 37299 integer (37299 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 8e+04]
+  QMatrix range    [1e+00, 1e+00]
+  QLMatrix range   [1e+00, 1e+00]
+  Objective range  [5e-04, 7e-01]
+  Bounds range     [1e+00, 1e+07]
+  RHS range        [1e+00, 3e+05]
+  QRHS range       [1e+00, 1e+00]
+  GenCon rhs range [1e-03, 2e+02]
+  GenCon coe range [1e+00, 1e+00]
+
+Warning: Completing partial solution with 36424 unfixed non-continuous variables out of 37299
+User MIP start produced solution with objective 763.379 (0.12s)
+User MIP start produced solution with objective 763.379 (0.12s)
+Loaded user MIP start with objective 763.379
+
+Presolve added 39971 rows and 27291 columns
+Presolve time: 0.40s
+Presolved: 128579 rows, 96416 columns, 397453 nonzeros
+Presolved model has 28999 SOS constraint(s)
+Presolved model has 16922 bilinear constraint(s)
+
+Solving non-convex MIQCP to global optimality
+
+Variable types: 59727 continuous, 36689 integer (36689 binary)
+
+Deterministic concurrent LP optimizer: primal and dual simplex (primal and dual model)
+Showing primal log only...
+
+Root relaxation presolved: 10562 rows, 7909 columns, 30416 nonzeros
+
+Concurrent spin time: 0.04s
+
+Solved with dual simplex
+
+Root relaxation: objective 7.622532e+02, 6209 iterations, 0.24 seconds (0.32 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0  762.25320    0 13092  763.37896  762.25320  0.15%     -    2s
+     0     0          -    0       763.37896  763.34012  0.01%     -    2s
+
+Explored 1 nodes (6616 simplex iterations) in 2.18 seconds (3.16 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 2: 763.379 763.379 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 7.633789599228e+02, best bound 7.633401195265e+02, gap 0.0051%
+Solution quality statistics for model 'debug_si' :
+  Maximum violation:
+    Bound       : 2.91038305e-11 (f3_x_m[26])
+    Constraint  : 1.60590356e-08 (unit_norm_3_42)
+    Integrality : 0.00000000e+00

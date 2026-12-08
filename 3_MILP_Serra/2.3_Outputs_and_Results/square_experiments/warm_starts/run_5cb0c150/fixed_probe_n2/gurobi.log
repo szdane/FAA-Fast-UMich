@@ -1,0 +1,52 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Mon Nov 16 12:16:29 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/warm_starts/run_5cb0c150/fixed_probe_n2/gurobi.log"
+Set parameter TimeLimit to value 2.9999999624968041e+01
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  2.9999999624968041e+01
+NonConvex  2
+Threads  4
+
+Optimize a model with 10115 rows, 11733 columns and 48381 nonzeros (Min)
+Model fingerprint: 0x0ead1a22
+Model has 0 linear objective coefficients
+Model has 4321 quadratic constraints
+Model has 5760 simple general constraints
+  960 ABS, 4800 INDICATOR
+Model has 320 function constraints treated as nonlinear
+  320 POW
+Variable types: 5132 continuous, 6601 integer (6601 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+05]
+  QMatrix range    [1e+00, 2e+00]
+  QLMatrix range   [8e-02, 1e+05]
+  Objective range  [0e+00, 0e+00]
+  Bounds range     [1e+00, 1e+08]
+  RHS range        [4e-01, 3e+05]
+  QRHS range       [9e+04, 3e+05]
+  GenCon rhs range [1e-06, 1e-03]
+  GenCon coe range [1e+00, 1e+00]
+  NLCon coe range  [1e+00, 1e+00]
+
+Warning: Completing partial solution with 6251 unfixed non-continuous variables out of 6601
+User MIP start produced solution with objective 0 (0.04s)
+User MIP start produced solution with objective 0 (0.05s)
+User MIP start produced solution with objective 0 (0.05s)
+Loaded user MIP start with objective 0
+
+
+Explored 0 nodes (0 simplex iterations) in 0.05 seconds (0.05 work units)
+Thread count was 1 (of 16 available processors)
+
+Solution count 4: 0 0 0 0 
+
+Optimal solution found (tolerance 1.00e-04)
+Warning: max constraint violation (1.0000e-06) exceeds tolerance
+Warning: max general constraint violation (1.0000e-06) exceeds tolerance
+Best objective 0.000000000000e+00, best bound 0.000000000000e+00, gap 0.0000%

@@ -1,0 +1,190 @@
+                 acId  entry_lat  ...      exit_alt         exit_rectime
+0  AAL1339_KDFWtoKDTW  40.523060  ...  16935.247072  2023-12-22 18:26:28
+1  AAL1358_KCLTtoKDTW  39.483779  ...  19135.938115  2023-12-22 18:29:29
+2  AAL1436_KPHLtoKDTW  40.694838  ...  18920.699629  2023-12-22 15:07:23
+3  AAL1456_KORDtoKDTW  43.233478  ...  12300.302941  2023-12-22 17:13:16
+
+[4 rows x 9 columns]
+                 acId  entry_lat  ...      exit_alt         exit_rectime
+0  AAL1436_KPHLtoKDTW  40.694838  ...  18920.699629  2023-12-22 15:07:23
+1  AAL1456_KORDtoKDTW  43.233478  ...  12300.302941  2023-12-22 17:13:16
+2  AAL1358_KCLTtoKDTW  39.483779  ...  19135.938115  2023-12-22 18:29:29
+3  AAL1339_KDFWtoKDTW  40.523060  ...  16935.247072  2023-12-22 18:26:28
+
+[4 rows x 9 columns]
+Reference start time (t=0): 2023-12-22 14:50:17 End time: 2023-12-22 18:29:29
+[['AAL1436_KPHLtoKDTW', 40.69483764131082, -80.76981537164139, 30000.0, 0.0, 41.749115084231576, -82.79697364686736, 18920.699628564424, 1026.0], ['AAL1456_KORDtoKDTW', 43.23347835088876, -86.17061474174, 25000.0, 7574.0, 42.687789249788565, -83.95891159967003, 12300.30294067362, 8579.0], ['AAL1358_KCLTtoKDTW', 39.48377856415442, -82.11487060432266, 33000.0, 11935.0, 41.67325559197591, -82.944942940868, 19135.938114592245, 13152.0], ['AAL1339_KDFWtoKDTW', 40.52306, -85.64, 29900.0, 12147.0, 41.737257777814925, -84.17212215648293, 16935.247071787613, 12971.0]]
+Successfully loaded 4 flights from entry_exit_points.csv
+Horizon: 800 minutes; 161 steps; separation shape: square
+Entry time indices for flights: [0, 25, 39, 40]
+Set parameter Username
+Set parameter LicenseID to value 2876647
+Academic license - for non-commercial use only - expires 2027-10-20
+Set parameter NonConvex to value 2
+Set parameter Seed to value 0
+Set parameter Threads to value 4
+Set parameter TimeLimit to value 60
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/runs/run_78bc8b86/capsule_n4_seed0/gurobi.log"
+Set parameter TimeLimit to value 5.9999999542022124e+01
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  5.9999999542022124e+01
+NonConvex  2
+Threads  4
+
+Optimize a model with 34169 rows, 35985 columns and 199381 nonzeros (Min)
+Model fingerprint: 0x0e63f01b
+Model has 2144 linear objective coefficients and an objective constant of 3.5733333333333474e+02
+Model has 14319 quadratic constraints
+Model has 9648 simple general constraints
+  1608 ABS, 8040 INDICATOR
+Model has 1480 function constraints treated as nonlinear
+  1480 POW
+Variable types: 12056 continuous, 23929 integer (23929 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+05]
+  QMatrix range    [1e+00, 2e+00]
+  QLMatrix range   [8e-02, 1e+05]
+  Objective range  [2e-04, 1e+00]
+  Bounds range     [1e+00, 1e+08]
+  RHS range        [4e-01, 3e+05]
+  QRHS range       [9e+04, 3e+05]
+  GenCon rhs range [1e-06, 1e-03]
+  GenCon coe range [1e+00, 1e+00]
+  NLCon coe range  [1e+00, 1e+00]
+
+Presolve added 8981 rows and 0 columns
+Presolve removed 0 rows and 1838 columns
+Presolve time: 0.63s
+Presolved: 93413 rows, 42009 columns, 420681 nonzeros
+Presolved model has 10578 bilinear constraint(s)
+Presolved model has 1480 nonlinear constraint(s)
+
+Solving non-convex MINLP to global optimality
+
+Variable types: 18284 continuous, 23725 integer (23725 binary)
+
+Deterministic concurrent LP optimizer: primal and dual simplex (primal and dual model)
+Showing primal log only...
+
+Root relaxation presolved: 75780 rows, 35528 columns, 385415 nonzeros
+
+Concurrent spin time: 0.41s (can be avoided by choosing Method=3)
+
+Solved with dual simplex
+
+Root relaxation: objective 3.085163e+01, 19416 iterations, 1.09 seconds (2.33 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   30.85163    0 3370          -   30.85163      -     -    2s
+     0     0   32.34322    0 3764          -   32.34322      -     -    4s
+     0     0   32.34322    0 3769          -   32.34322      -     -    5s
+     0     0   33.60719    0 3759          -   33.60719      -     -    6s
+     0     0   33.60719    0 3762          -   33.60719      -     -   11s
+     0     0   33.60719    0 3802          -   33.60719      -     -   18s
+     0     0   33.60719    0 3798          -   33.60719      -     -   24s
+     0     0   33.60719    0 3787          -   33.60719      -     -   29s
+     0     0   33.60719    0 3809          -   33.60719      -     -   29s
+     0     0   33.60719    0 3774          -   33.60719      -     -   34s
+     0     0   33.60719    0 3787          -   33.60719      -     -   35s
+     0     0   33.60719    0 3780          -   33.60719      -     -   35s
+     0     0   33.60719    0 3776          -   33.60719      -     -   36s
+     0     0   33.60719    0 3828          -   33.60719      -     -   36s
+     0     0   33.60719    0 3825          -   33.60719      -     -   36s
+     0     0   33.60719    0 3786          -   33.60719      -     -   37s
+     0     0   33.60719    0 3794          -   33.60719      -     -   37s
+     0     0   33.60719    0 3824          -   33.60719      -     -   37s
+     0     0   33.60719    0 3785          -   33.60719      -     -   38s
+     0     0   33.75829    0 3788          -   33.75829      -     -   38s
+     0     0   33.75829    0 3831          -   33.75829      -     -   38s
+     0     0   33.76040    0 3790          -   33.76040      -     -   39s
+     0     0   33.90303    0 3797          -   33.90303      -     -   39s
+     0     0   33.90453    0 3845          -   33.90453      -     -   40s
+     0     0   34.02901    0 3802          -   34.02901      -     -   40s
+     0     0   34.03010    0 3802          -   34.03010      -     -   40s
+     0     0   34.14469    0 3809          -   34.14469      -     -   41s
+     0     0   34.14650    0 3811          -   34.14650      -     -   41s
+     0     0   34.25511    0 3814          -   34.25511      -     -   42s
+     0     0   34.25593    0 3816          -   34.25593      -     -   42s
+     0     0   34.35661    0 3821          -   34.35661      -     -   43s
+     0     0   34.35685    0 3823          -   34.35685      -     -   43s
+     0     0   34.45043    0 3830          -   34.45043      -     -   43s
+     0     0   34.45043    0 3830          -   34.45043      -     -   44s
+     0     0   34.53559    0 3835          -   34.53559      -     -   44s
+     0     0   34.53683    0 3837          -   34.53683      -     -   44s
+     0     0   34.61897    0 3842          -   34.61897      -     -   45s
+     0     0   34.61979    0 3844          -   34.61979      -     -   45s
+     0     0   34.69775    0 3851          -   34.69775      -     -   46s
+     0     0   34.69821    0 3853          -   34.69821      -     -   46s
+     0     0   34.77241    0 3858          -   34.77241      -     -   46s
+     0     0   34.77254    0 3860          -   34.77254      -     -   47s
+     0     0   34.84311    0 3869          -   34.84311      -     -   47s
+     0     0   34.84311    0 3869          -   34.84311      -     -   47s
+     0     0   34.91006    0 3874          -   34.91006      -     -   47s
+     0     0   34.91006    0 3874          -   34.91006      -     -   48s
+     0     0   34.97414    0 3885          -   34.97414      -     -   48s
+     0     0   34.97414    0 3885          -   34.97414      -     -   49s
+     0     0   35.03567    0 3892          -   35.03567      -     -   49s
+     0     0   35.03567    0 3892          -   35.03567      -     -   49s
+     0     0   35.09355    0 3897          -   35.09355      -     -   49s
+     0     0   35.09397    0 3899          -   35.09397      -     -   50s
+     0     0   35.14921    0 3904          -   35.14921      -     -   50s
+     0     0   35.14934    0 3906          -   35.14934      -     -   51s
+     0     0   35.20262    0 3913          -   35.20262      -     -   51s
+     0     0   35.20262    0 3913          -   35.20262      -     -   51s
+     0     0   35.25354    0 3918          -   35.25354      -     -   51s
+     0     0   35.25396    0 3920          -   35.25396      -     -   52s
+     0     0   35.30620    0 3927          -   35.30620      -     -   52s
+     0     0   35.30620    0 3927          -   35.30620      -     -   53s
+     0     0   35.35506    0 3934          -   35.35506      -     -   53s
+     0     0   35.35518    0 3934          -   35.35518      -     -   53s
+     0     0   35.40106    0 3941          -   35.40106      -     -   53s
+     0     0   35.40184    0 3991          -   35.40184      -     -   54s
+     0     0   35.44710    0 3950          -   35.44710      -     -   54s
+     0     0   35.44805    0 3952          -   35.44805      -     -   54s
+     0     0   35.49464    0 3955          -   35.49464      -     -   54s
+     0     0   35.49508    0 3957          -   35.49508      -     -   54s
+     0     0   35.54236    0 3962          -   35.54236      -     -   55s
+     0     0   35.54305    0 3964          -   35.54305      -     -   55s
+     0     0   35.59307    0 3969          -   35.59307      -     -   55s
+     0     0   35.59307    0 3969          -   35.59307      -     -   56s
+     0     0   35.64246    0 3976          -   35.64246      -     -   56s
+     0     0   35.64284    0 3978          -   35.64284      -     -   56s
+     0     0   35.69368    0 3983          -   35.69368      -     -   56s
+     0     0   35.69368    0 3983          -   35.69368      -     -   57s
+     0     0   35.74697    0 3988          -   35.74697      -     -   57s
+     0     0   35.74697    0 3988          -   35.74697      -     -   57s
+     0     0   35.80252    0 3997          -   35.80252      -     -   57s
+     0     0   35.80328    0 3997          -   35.80328      -     -   58s
+     0     0   35.85897    0 4002          -   35.85897      -     -   58s
+     0     0   35.85897    0 4002          -   35.85897      -     -   58s
+     0     0   35.91675    0 4007          -   35.91675      -     -   58s
+     0     0   35.91754    0 4007          -   35.91754      -     -   59s
+     0     0   35.97899    0 4016          -   35.97899      -     -   59s
+     0     0   35.97976    0 4016          -   35.97976      -     -   59s
+     0     0   36.04339    0 4021          -   36.04339      -     -   59s
+
+Cutting planes:
+  Learned: 3
+  Gomory: 1
+  Cover: 2
+  Implied bound: 672
+  Clique: 2
+  MIR: 33
+  RLT: 293
+  Relax-and-lift: 438
+
+Explored 1 nodes (34717 simplex iterations) in 60.04 seconds (56.02 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 0
+
+Time limit reached
+Best objective -, best bound 3.604338850979e+01, gap -
+Optimization was not successful. Status code: 9

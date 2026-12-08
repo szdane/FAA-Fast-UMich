@@ -1,0 +1,56 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Sun Nov 15 22:04:15 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/runs/run_78bc8b86/discrete-validation_n1_seed0/gurobi.log"
+Set parameter TimeLimit to value 5.9999999541963916e+01
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  5.9999999541963916e+01
+NonConvex  2
+Threads  4
+
+Optimize a model with 1449 rows, 1781 columns and 3438 nonzeros (Min)
+Model fingerprint: 0x7c1e4794
+Model has 640 linear objective coefficients and an objective constant of 1.0666666666666687e+02
+Model has 1280 simple general constraints
+  480 ABS, 800 INDICATOR
+Variable types: 1446 continuous, 335 integer (335 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 3e+04]
+  Objective range  [2e-04, 1e+00]
+  Bounds range     [1e+00, 1e+05]
+  RHS range        [4e-01, 3e+04]
+  GenCon rhs range [1e-06, 1e-06]
+  GenCon coe range [1e+00, 1e+00]
+
+Presolve added 931 rows and 0 columns
+Presolve removed 0 rows and 332 columns
+Presolve time: 0.03s
+Presolved: 2380 rows, 1449 columns, 6620 nonzeros
+Variable types: 1119 continuous, 330 integer (330 binary)
+Found heuristic solution: objective 111.8961777
+Found heuristic solution: objective 111.5327905
+Found heuristic solution: objective 111.4899628
+
+Root relaxation: objective 6.428215e+00, 941 iterations, 0.01 seconds (0.02 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    6.42822    0    1  111.48996    6.42822  94.2%     -    0s
+H    0     0                       6.8085572    6.42822  5.59%     -    0s
+
+Cutting planes:
+  Learned: 2
+
+Explored 1 nodes (941 simplex iterations) in 0.06 seconds (0.12 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 4: 6.80856 111.49 111.533 111.896 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 6.808557198256e+00, best bound 6.808557198256e+00, gap 0.0000%

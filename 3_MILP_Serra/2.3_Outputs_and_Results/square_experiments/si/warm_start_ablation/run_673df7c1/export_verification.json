@@ -1,0 +1,104 @@
+[
+  {
+    "flights": 2,
+    "arm": "cold",
+    "csv_validation_agrees": true,
+    "validation": {
+      "checked_intervals": 161,
+      "minimum_normalized_clearance": 0.0,
+      "conflicts": [
+        {
+          "i": 0,
+          "j": 1,
+          "k": 160,
+          "alpha": 1.0,
+          "normalized_clearance": 0.0,
+          "point_only": false
+        }
+      ],
+      "passed": false,
+      "tolerance": 1e-05
+    }
+  },
+  {
+    "flights": 2,
+    "arm": "warm",
+    "csv_validation_agrees": true,
+    "validation": {
+      "checked_intervals": 5,
+      "minimum_normalized_clearance": 792.8248528762196,
+      "conflicts": [],
+      "passed": true,
+      "tolerance": 1e-05
+    }
+  },
+  {
+    "flights": 3,
+    "arm": "warm",
+    "csv_validation_agrees": true,
+    "validation": {
+      "checked_intervals": 4,
+      "minimum_normalized_clearance": 1140.431963089265,
+      "conflicts": [],
+      "passed": true,
+      "tolerance": 1e-05
+    }
+  },
+  {
+    "flights": 3,
+    "arm": "cold",
+    "csv_validation_agrees": true,
+    "validation": {
+      "checked_intervals": 362,
+      "minimum_normalized_clearance": 2.1961533158472316e-12,
+      "conflicts": [
+        {
+          "i": 0,
+          "j": 1,
+          "k": 160,
+          "alpha": 0.9999999999991406,
+          "normalized_clearance": 2.1961533158472316e-12,
+          "point_only": false
+        }
+      ],
+      "passed": false,
+      "tolerance": 1e-05
+    }
+  },
+  {
+    "flights": 5,
+    "arm": "cold",
+    "no_incumbent": true,
+    "csv_absent": true
+  },
+  {
+    "flights": 5,
+    "arm": "warm",
+    "csv_validation_agrees": true,
+    "validation": {
+      "checked_intervals": 7,
+      "minimum_normalized_clearance": 987.3699289319661,
+      "conflicts": [],
+      "passed": true,
+      "tolerance": 1e-05
+    }
+  },
+  {
+    "flights": 10,
+    "arm": "warm",
+    "csv_validation_agrees": true,
+    "validation": {
+      "checked_intervals": 16,
+      "minimum_normalized_clearance": 815.9429408321133,
+      "conflicts": [],
+      "passed": true,
+      "tolerance": 1e-05
+    }
+  },
+  {
+    "flights": 10,
+    "arm": "cold",
+    "no_incumbent": true,
+    "csv_absent": true
+  }
+]

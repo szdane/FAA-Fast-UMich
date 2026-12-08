@@ -4,20 +4,21 @@ import ast
 import argparse
 from bisect import bisect_right
 from datetime import datetime, timedelta, timezone
+import json
 import math
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import pandas as pd
 import numpy as np
 
 # The debug script builds and solves its model at module scope. Load only its
-# weather functions so these offline checks never execute the optimization.
+# argument parser so these offline checks never execute the optimization.
 _milp_path = (Path(__file__).resolve().parents[1] / "3_MILP_Serra" /
               "2.1_MILP" / "2.1.2_MILP" / "milp_multiple_Debug.py")
-_weather_names = {"utc_naive", "load_weather_frames", "add_weather_constraints",
-                  "build_arg_parser", "plot_weather_results"}
+_weather_names = {"build_arg_parser"}
 _tree = ast.parse(_milp_path.read_text(), filename=str(_milp_path))
 _functions = [node for node in _tree.body
               if isinstance(node, ast.FunctionDef) and node.name in _weather_names]
@@ -27,8 +28,8 @@ _namespace = {"bisect_right": bisect_right, "timedelta": timedelta,
               "np": np, "argparse": argparse}
 exec(compile(ast.Module(body=_functions, type_ignores=[]), str(_milp_path), "exec"),
      _namespace)
-add_weather_constraints = _namespace["add_weather_constraints"]
-load_weather_frames = _namespace["load_weather_frames"]
+from cwam_milp import add_weather_constraints, load_weather_frames, plot_weather_results
+_namespace["plot_weather_results"] = plot_weather_results
 
 
 class FixedTrajectoryModel:
@@ -66,11 +67,13 @@ class WeatherTests(unittest.TestCase):
     def test_square_scenario_command(self):
         args = _namespace["build_arg_parser"]().parse_args([
             "--shape", "square", "--horizon-minutes", "60", "--plot",
-            "--weather-start", "2026-09-03T19:00:00Z", "--time-limit", "300"])
+            "--weather-start", "2026-09-03T19:00:00Z", "--time-limit", "300",
+            "--reuse-weather"])
         self.assertEqual(args.shape, "square")
         self.assertEqual(args.horizon_minutes, 60)
         self.assertTrue(args.plot)
         self.assertEqual(args.time_limit, 300)
+        self.assertTrue(args.reuse_weather)
 
     def test_weather_plot_artifacts(self):
         solution = pd.DataFrame({"t": [0, 300, 600],
@@ -177,6 +180,120 @@ class WeatherTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "Missing CWAM weather"):
             load_weather_frames(self.start, self.start, runner=incomplete)
+
+
+class SavedWeatherTests(unittest.TestCase):
+    """Saved results must cover every requested snapshot/level without CWAM."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+        self.start = datetime(2023, 12, 22, 23, 55)
+        self.end = datetime(2023, 12, 23, 0, 5)
+        self.tag = "r300km_c16km_35dBZ_p90_pt060_infeas"
+        self.polygon = [(-84, 41), (-82, 41), (-83, 43), (-84, 41)]
+        from types import SimpleNamespace
+        roi = {"tracon": SimpleNamespace(exterior=SimpleNamespace(coords=self.polygon))}
+        self.roi = patch("cwam_weather.get_roi_data", return_value=(
+            42.2, -83.3, 300, {}, ["A", "B", "C"], roi)).start()
+        self.addCleanup(patch.stopall)
+        self.run = patch("cwam_weather.run_cwam", autospec=True,
+                         side_effect=AssertionError("CWAM must not run")).start()
+        self.manifests = []
+        stamp = self.start
+        while stamp <= self.end:
+            date = stamp.date().isoformat()
+            path = self.folder / f"manifest_DTW_{date.replace('-', '')}_{self.tag}.json"
+            if path.exists():
+                manifest = json.loads(path.read_text())
+            else:
+                self.manifests.append(path)
+                manifest = dict(params=dict(
+                    date=date, apt_code="DTW", step_minutes=5, radius_km=300,
+                    cell_size_km=16, min_cell_area_fraction=0.05, dbz_threshold=35.0,
+                    echo_top_stat="p90", altitude_min_ft=11000, altitude_max_ft=40000,
+                    altitude_step_ft=2000, altitudes_ft=[11000, 35000],
+                    mask_probability_threshold=0.6, missing_data_policy="infeasible",
+                    echo_top_time_tolerance_min=5, prob_table_csv=None),
+                    center_lat=42.2, center_lon=-83.3, star_fixes_on_hull=["A", "B", "C"],
+                    n_cells=2, timestamps_utc=[], timestamps_skipped=[],
+                    flight_levels=["FL110", "FL350"], csv_files=[])
+            manifest["timestamps_utc"].append(stamp.strftime("%Y-%m-%d %H:%M"))
+            for level in manifest["flight_levels"]:
+                name = f"DTW_{stamp:%Y%m%dT%H%M}Z_{level}_{self.tag}.csv"
+                frame = pd.DataFrame([
+                    dict(apt_code="DTW", timestamp_utc=stamp.strftime("%Y-%m-%d %H:%M:%S"),
+                         flight_level=level, cell_id=cell, infeasible=cell == 1 and level == "FL110",
+                         min_lat=cell, max_lat=cell+1, min_lon=0, max_lon=1)
+                    for cell in (1, 2)])
+                frame.to_csv(self.folder / name, index=False)
+                manifest["csv_files"].append(name)
+            path.write_text(json.dumps(manifest))
+            stamp += timedelta(minutes=5)
+
+    def load(self, **kwargs):
+        options = dict(output_dir=self.folder, altitudes_ft=[11000, 35000])
+        options.update(kwargs.pop("options", {}))
+        return load_weather_frames(self.start, kwargs.pop("end", self.end),
+                                   cwam_options=options, reuse_existing=True, **kwargs)
+
+    def first_csv(self):
+        return self.folder / json.loads(self.manifests[0].read_text())["csv_files"][0]
+
+    def test_reuse_across_midnight_and_boolean_flags_without_running_cwam(self):
+        frames, tracon = self.load(return_tracon=True)
+        self.assertEqual([stamp for stamp, _ in frames], [self.start,
+                         self.start + timedelta(minutes=5), self.end])
+        # In CSV, "False" must not become a truthy string that blocks cell 2.
+        self.assertTrue(all(rectangles == ((1., 2., 0., 1.),) for _, rectangles in frames))
+        self.assertEqual(tracon, tuple(self.polygon))
+        self.run.assert_not_called()
+
+    def test_missing_csv_rejected_without_rebuilding(self):
+        self.first_csv().unlink()
+        with self.assertRaisesRegex(ValueError, "cannot read.*FL110"):
+            self.load()
+        self.run.assert_not_called()
+
+    def test_missing_manifest_rejected_without_rebuilding(self):
+        self.manifests[0].unlink()
+        with self.assertRaisesRegex(ValueError, "cannot read.*manifest"):
+            self.load()
+        self.run.assert_not_called()
+
+    def test_uncovered_horizon_rejected(self):
+        with self.assertRaisesRegex(ValueError, "missing snapshot.*00:10"):
+            self.load(end=self.end + timedelta(minutes=5))
+        self.run.assert_not_called()
+
+    def test_settings_not_encoded_in_filename_are_checked(self):
+        with self.assertRaisesRegex(ValueError, "settings differ.*min_cell_area_fraction"):
+            self.load(options={"min_cell_area_fraction": 0.1})
+        with self.assertRaisesRegex(ValueError, "settings differ.*altitudes_ft"):
+            self.load(options={"altitudes_ft": [11000]})
+        self.run.assert_not_called()
+
+    def test_truncated_csv_rejected(self):
+        path = self.first_csv()
+        pd.read_csv(path).iloc[:1].to_csv(path, index=False)
+        with self.assertRaisesRegex(ValueError, "incomplete or inconsistent"):
+            self.load()
+
+    def test_invalid_boolean_rejected(self):
+        path = self.first_csv()
+        frame = pd.read_csv(path)
+        frame["infeasible"] = ["broken", "False"]
+        frame.to_csv(path, index=False)
+        with self.assertRaisesRegex(ValueError, "cannot read"):
+            self.load()
+
+    def test_different_local_roi_rejected(self):
+        result = list(self.roi.return_value)
+        result[0] += 0.1
+        self.roi.return_value = tuple(result)
+        with self.assertRaisesRegex(ValueError, "reference data differs"):
+            self.load(return_tracon=True)
 
 
 if __name__ == "__main__":

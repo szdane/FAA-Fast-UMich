@@ -1,0 +1,108 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Sun Nov 15 21:40:05 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/capsule_n3_seed0/gurobi.log"
+Set parameter TimeLimit to value 5.9999999584048055e+01
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  5.9999999584048055e+01
+NonConvex  2
+Threads  4
+
+Optimize a model with 18106 rows, 20615 columns and 100772 nonzeros (Min)
+Model fingerprint: 0x46e57f0a
+Model has 1604 linear objective coefficients and an objective constant of 2.6733333333333218e+02
+Model has 7845 quadratic constraints
+Model has 7218 simple general constraints
+  1203 ABS, 6015 INDICATOR
+Model has 725 function constraints treated as nonlinear
+  725 POW
+Variable types: 7880 continuous, 12735 integer (12735 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+05]
+  QMatrix range    [1e+00, 2e+00]
+  QLMatrix range   [8e-02, 1e+05]
+  Objective range  [2e-04, 1e+00]
+  Bounds range     [1e+00, 1e+08]
+  RHS range        [4e-01, 3e+05]
+  QRHS range       [9e+04, 3e+05]
+  GenCon rhs range [1e-06, 1e-03]
+  GenCon coe range [1e+00, 1e+00]
+  NLCon coe range  [1e+00, 1e+00]
+
+Presolve added 6688 rows and 0 columns
+Presolve removed 0 rows and 1044 columns
+Presolve time: 0.34s
+Presolved: 54241 rows, 24422 columns, 229467 nonzeros
+Presolved model has 6845 bilinear constraint(s)
+Presolved model has 725 nonlinear constraint(s)
+
+Solving non-convex MINLP to global optimality
+
+Variable types: 11860 continuous, 12562 integer (12562 binary)
+
+Deterministic concurrent LP optimizer: primal and dual simplex (primal and dual model)
+Showing primal log only...
+
+Root relaxation presolved: 43566 rows, 20366 columns, 208742 nonzeros
+
+Concurrent spin time: 0.21s (can be avoided by choosing Method=3)
+
+Solved with dual simplex
+
+Root relaxation: objective 2.312524e+01, 12981 iterations, 0.62 seconds (1.21 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   23.12524    0 1968          -   23.12524      -     -    1s
+     0     0   24.18330    0 1989          -   24.18330      -     -    3s
+     0     0   24.18330    0 1992          -   24.18330      -     -    3s
+     0     0   25.12893    0 1985          -   25.12893      -     -    4s
+     0     0   25.12893    0 1989          -   25.12893      -     -    5s
+     0     0   25.75460    0 2023          -   25.75460      -     -    7s
+     0     0   25.94990    0 2017          -   25.94990      -     -    8s
+     0     0   25.94990    0 2023          -   25.94990      -     -    8s
+     0     0   25.94990    0 2027          -   25.94990      -     -    8s
+     0     0   25.94990    0 2024          -   25.94990      -     -    8s
+     0     0   25.94990    0 2022          -   25.94990      -     -    8s
+     0     0   25.94990    0 2048          -   25.94990      -     -    8s
+     0     0   25.94990    0 2044          -   25.94990      -     -    8s
+     0     0   25.94990    0 2023          -   25.94990      -     -    9s
+     0     0   25.94990    0 2031          -   25.94990      -     -    9s
+     0     0   25.94990    0 2048          -   25.94990      -     -    9s
+     0     0   25.94990    0 2030          -   25.94990      -     -    9s
+     0     0   25.94990    0 2033          -   25.94990      -     -    9s
+     0     0   25.94990    0 2033          -   25.94990      -     -    9s
+     0     0   25.94990    0 2035          -   25.94990      -     -    9s
+     0     0   25.94990    0 2033          -   25.94990      -     -   10s
+     0     0   25.94990    0 2033          -   25.94990      -     -   10s
+     0     0   25.94990    0 2033          -   25.94990      -     -   10s
+     0     0   25.94990    0 2043          -   25.94990      -     -   10s
+     0     0   25.94990    0 2043          -   25.94990      -     -   10s
+     0     0   25.94990    0 2043          -   25.94990      -     -   10s
+     0     0   25.94990    0 2043          -   25.94990      -     -   10s
+     0     2   25.94990    0 2043          -   25.94990      -     -   13s
+    20    27   26.61656    7 2025          -   26.61656      -   890   55s
+    70    78   26.61656   12 2011          -   26.61656      -   678   60s
+
+Cutting planes:
+  Gomory: 1
+  Cover: 1
+  Implied bound: 112
+  Clique: 2
+  MIR: 15
+  RLT: 107
+  Relax-and-lift: 103
+
+Explored 79 nodes (74095 simplex iterations) in 60.01 seconds (102.91 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 0
+
+Time limit reached
+Best objective -, best bound 2.661656246719e+01, gap -

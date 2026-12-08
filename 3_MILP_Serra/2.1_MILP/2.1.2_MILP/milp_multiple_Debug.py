@@ -12,12 +12,27 @@ def build_arg_parser():
     parser.add_argument("--time-limit", type=float, default=None, help="Gurobi solve limit in seconds")
     parser.add_argument("--plot", action="store_true", help="Save trajectory PNG and weather animation GIF")
     parser.add_argument("--output-dir", type=str, default=None, help="Directory for solution and plots")
+    parser.add_argument("--flights", type=int, default=2)
+    parser.add_argument("--no-weather", action="store_true")
+    parser.add_argument("--reuse-weather", action="store_true",
+                        help="Load matching saved CWAM CSVs; fail if unavailable; no downloads or recomputation")
+    parser.add_argument("--separation-mode", choices=("capsule", "discrete-validation"), default="capsule")
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--export-warm-start", type=str, help="Save a validated shared-variable start as JSON")
+    parser.add_argument("--warm-start", type=str, help="Load shared trajectory/arrival/STAR starts from JSON")
+    parser.add_argument("--fix-trajectory", action="store_true",
+                        help="With --warm-start, fix positions and solve capsule feasibility with objective zero")
     return parser
 
 
 args = build_arg_parser().parse_args()
 if args.horizon_minutes <= 0 or (args.time_limit is not None and args.time_limit <= 0):
     raise SystemExit("Horizon and time limit must be positive")
+if args.fix_trajectory and not args.warm_start:
+    raise SystemExit("--fix-trajectory requires --warm-start")
+if args.warm_start and (args.separation_mode != "capsule" or args.shape != "square"):
+    raise SystemExit("--warm-start requires --separation-mode capsule --shape square")
 
 from gurobipy import *
 import numpy as np
@@ -26,8 +41,12 @@ from main_ver4_gurobi_debug import *
 import math
 import sys
 from pathlib import Path
-from bisect import bisect_right
-from datetime import timedelta, timezone
+from datetime import timedelta
+import json
+import time
+from square_validation import add_square_sample, solve_and_validate
+
+BUILD_STARTED = time.perf_counter()
 
 # The numbered weather directory is not a regular Python package.
 _SCRIPT_DIR = Path(__file__).resolve().parent
@@ -69,282 +88,8 @@ CWAM_OPTIONS = {
 }
 
 
-# CWAM loading and weather exclusion live here with the MILP model.
-def utc_naive(value):
-    """Naive flight timestamps are assumed UTC, as in CWAM."""
-    if value.tzinfo is not None:
-        return value.astimezone(timezone.utc).replace(tzinfo=None)
-    return value
-
-
-def load_weather_frames(start, end, *, apt_code="DTW", step_minutes=5,
-                        cwam_options=None, runner=None, return_tracon=False):
-    """Call CWAM across UTC dates; return (time, blocked rectangles) frames.
-
-    Rectangles are (min_lat, max_lat, min_lon, max_lon). A cell blocked at
-    ANY evaluated flight level is blocked horizontally at every altitude.
-    Missing snapshots/levels raise rather than silently permitting flight.
-    With return_tracon=True, also return the CWAM TRACON exterior (lon, lat).
-    """
-    if runner is None:
-        from cwam_weather import run_cwam
-        runner = run_cwam
-    if not isinstance(step_minutes, int) or not 0 < step_minutes <= 60 or 60 % step_minutes:
-        raise ValueError("step_minutes must be a positive integer divisor of 60")
-    start, end = utc_naive(start), utc_naive(end)
-    if end < start:
-        raise ValueError("Weather end precedes start")
-    step = timedelta(minutes=step_minutes)
-    first = start.replace(minute=start.minute // step_minutes * step_minutes,
-                          second=0, microsecond=0)
-    stamps = []
-    stamp = first
-    while stamp <= end:
-        stamps.append(stamp)
-        stamp += step
-
-    options = dict(cwam_options or {})
-    frames = []
-    tracon_polygon = None
-    for day in sorted({stamp.date() for stamp in stamps}):
-        daily = [stamp for stamp in stamps if stamp.date() == day]
-        result = runner(date=day.isoformat(), start_time=daily[0].strftime("%H:%M"),
-                        end_time=daily[-1].strftime("%H:%M"), apt_code=apt_code,
-                        step_minutes=step_minutes, return_data=True, **options)
-        if return_tracon and tracon_polygon is None:
-            # Use the same STAR-hull boundary that defines CWAM's weather ROI.
-            tracon_polygon = tuple(result["roi"]["tracon"].exterior.coords)
-        levels = result["flight_levels"]
-        if not levels:
-            raise ValueError("CWAM returned no flight levels")
-        for stamp in daily:
-            blocked = set()
-            for level in levels:
-                df = result["data"].get((stamp, level))
-                if df is None or df.empty:
-                    raise ValueError(f"Missing CWAM weather for {stamp} UTC / {level}")
-                columns = ["infeasible", "min_lat", "max_lat", "min_lon", "max_lon"]
-                for flag, *bounds in df[columns].itertuples(index=False, name=None):
-                    # run_cwam returns boolean flags in memory, not CSV strings.
-                    if flag not in (True, False):
-                        raise ValueError(f"Invalid CWAM infeasible flag: {flag!r}")
-                    if not flag:
-                        continue
-                    bounds = tuple(float(v) for v in bounds)
-                    lo_lat, hi_lat, lo_lon, hi_lon = bounds
-                    if (not all(math.isfinite(v) for v in bounds)
-                            or not -90 <= lo_lat < hi_lat <= 90
-                            or not -180 <= lo_lon < hi_lon <= 180):
-                        raise ValueError(f"Invalid CWAM rectangle: {bounds}")
-                    blocked.add(bounds)
-            frames.append((stamp, tuple(sorted(blocked))))
-    return (frames, tracon_polygon) if return_tracon else frames
-
-
-def add_weather_constraints(model, x, y, entry_indices, times, reference_time,
-                            frames, *, step_minutes=5, epsilon=1e-4):
-    """Keep each waypoint and each segment portion outside blocked squares.
-
-    Weather is held constant until the next snapshot. Segments crossing a
-    snapshot boundary are split by linear interpolation. Both ends of each
-    portion must lie on the SAME exterior side of each rectangle. This is
-    conservative near corners but prevents between-waypoint crossings.
-    Gurobi indicators avoid arbitrary geographic big-M constants.
-    """
-    if not frames or epsilon <= 0:
-        raise ValueError("Weather frames and a positive clearance are required")
-    reference_time = utc_naive(reference_time)
-    stamps = [stamp for stamp, _ in frames]
-    step = timedelta(minutes=step_minutes)
-    if any(b - a != step for a, b in zip(stamps, stamps[1:])):
-        raise ValueError("CWAM weather frames must be consecutive")
-
-    def frame_index(stamp):
-        idx = bisect_right(stamps, stamp) - 1
-        if idx < 0 or stamp >= stamps[-1] + step:
-            raise ValueError(f"Weather does not cover {stamp} UTC")
-        return idx
-
-    count = 0
-
-    def outside(points, rectangles, tag):
-        nonlocal count
-        for r, (min_lat, max_lat, min_lon, max_lon) in enumerate(rectangles):
-            side = model.addVars(4, vtype="B", name=f"weather_side_{tag}_{r}")
-            model.addConstr(side.sum() >= 1, name=f"weather_outside_{tag}_{r}")
-            for p, (lat, lon) in enumerate(points):
-                for s, condition in enumerate((lat <= min_lat - epsilon,
-                                                lat >= max_lat + epsilon,
-                                                lon <= min_lon - epsilon,
-                                                lon >= max_lon + epsilon)):
-                    model.addGenConstrIndicator(side[s], True, condition,
-                                                name=f"weather_bound_{tag}_{r}_{p}_{s}")
-            count += 1
-
-    for i, entry in enumerate(entry_indices):
-        for k in range(entry, len(times)):
-            stamp = reference_time + timedelta(seconds=float(times[k]))
-            idx = frame_index(stamp)
-            outside([(x[i][k], y[i][k])], frames[idx][1], f"point_{i}_{k}")
-            if k == len(times) - 1:
-                continue
-            finish = reference_time + timedelta(seconds=float(times[k + 1]))
-            frame_index(finish)
-            duration = (finish - stamp).total_seconds()
-            if duration <= 0:
-                raise ValueError("MILP times must increase strictly")
-            cursor = stamp
-            part = 0
-            while cursor < finish:
-                idx = frame_index(cursor)
-                stop = min(finish, stamps[idx] + step)
-                points = []
-                for instant in (cursor, stop):
-                    alpha = (instant - stamp).total_seconds() / duration
-                    points.append(((1 - alpha) * x[i][k] + alpha * x[i][k + 1],
-                                   (1 - alpha) * y[i][k] + alpha * y[i][k + 1]))
-                outside(points, frames[idx][1], f"segment_{i}_{k}_{part}")
-                cursor = stop
-                part += 1
-    return count
-
-
-def plot_weather_results(solution, flights, entries, frames, reference, output_dir,
-                         shape, clearance, *, tracon_polygon=None):
-    """Save an overview and an animation using the actual constrained frames."""
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib.animation import FuncAnimation, PillowWriter
-    from matplotlib.collections import PatchCollection
-    from matplotlib.patches import Rectangle, Patch, Polygon
-
-    output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    times = solution["t"].to_numpy()
-    tracks = [(solution[f"f{i+1}_lon"].to_numpy(),
-               solution[f"f{i+1}_lat"].to_numpy(),
-               solution[f"f{i+1}_alt_ft"].to_numpy()) for i in range(len(flights))]
-    colors = [plt.get_cmap("tab10")(i % 10) for i in range(len(flights))]
-    all_rects = sorted({rect for _, rectangles in frames for rect in rectangles})
-    longitude = [v for lon, _, _ in tracks for v in lon]
-    latitude = [v for _, lat, _ in tracks for v in lat]
-    for min_lat, max_lat, min_lon, max_lon in all_rects:
-        longitude.extend([min_lon, max_lon])
-        latitude.extend([min_lat, max_lat])
-    if tracon_polygon is not None:
-        longitude.extend(lon for lon, lat in tracon_polygon)
-        latitude.extend(lat for lon, lat in tracon_polygon)
-    lon_pad = max(0.05, (max(longitude) - min(longitude)) * 0.05)
-    lat_pad = max(0.05, (max(latitude) - min(latitude)) * 0.05)
-
-    def map_axes(ax):
-        if tracon_polygon is not None:
-            ax.add_patch(Polygon(tracon_polygon, closed=True,
-                                 facecolor=(0.12, 0.35, 0.75, 0.07),
-                                 edgecolor="royalblue", linewidth=1.8, zorder=1.5,
-                                 label="TRACON (CWAM STAR hull)"))
-        ax.set_xlim(min(longitude) - lon_pad, max(longitude) + lon_pad)
-        ax.set_ylim(min(latitude) - lat_pad, max(latitude) + lat_pad)
-        ax.set_aspect(1 / math.cos(math.radians(float(np.mean(latitude)))) )
-        ax.set_xlabel("Longitude (degrees)")
-        ax.set_ylabel("Latitude (degrees)")
-        ax.grid(alpha=0.2)
-
-    def weather(ax, rectangles):
-        patches = [Rectangle((lo_lon, lo_lat), hi_lon - lo_lon, hi_lat - lo_lat)
-                   for lo_lat, hi_lat, lo_lon, hi_lon in rectangles]
-        ax.add_collection(PatchCollection(patches, facecolor="tomato", edgecolor="firebrick",
-                                          alpha=0.22, linewidth=0.5))
-
-    fig, (ax, altitude_ax) = plt.subplots(1, 2, figsize=(14, 6), constrained_layout=True)
-    map_axes(ax)
-    weather(ax, all_rects)
-    for i, ((lon, lat, alt), color) in enumerate(zip(tracks, colors)):
-        entry = entries[i]
-        ax.plot(lon[entry:], lat[entry:], ".-", color=color, label=str(flights[i][0]))
-        ax.scatter(lon[entry], lat[entry], marker="^", color=color, s=70)
-        ax.scatter(lon[-1], lat[-1], marker="*", color=color, s=100)
-        altitude_ax.plot(times[entry:] / 60, alt[entry:], ".-", color=color,
-                         label=str(flights[i][0]))
-    ax.set_title("Routes + union of blocked cells over all times\n"
-                 "Red cells are not necessarily blocked simultaneously")
-    ax.legend(fontsize=8)
-    altitude_ax.set(xlabel="Elapsed time (minutes)", ylabel="Altitude (ft)",
-                    title=f"Aircraft altitude — {shape} waypoint/end-cap separation")
-    altitude_ax.grid(alpha=0.2)
-    altitude_ax.legend(fontsize=8)
-    fig.savefig(output_dir / "trajectories.png", dpi=160)
-    plt.close(fig)
-
-    stamps = [stamp for stamp, _ in frames]
-    # End each displayed track on entry to the TRACON (boundary included).
-    # Fall back to its selected terminal fix when no polygon is supplied or
-    # reference-table rounding places that fix just outside the CWAM hull.
-    tracon_vertices = None
-    if tracon_polygon is not None:
-        from matplotlib.path import Path as PolygonPath
-        tracon_vertices = np.asarray(tracon_polygon, dtype=float)
-        tracon_region = PolygonPath(tracon_vertices)
-    arrival_times = []
-    for i, (lon, lat, _) in enumerate(tracks):
-        entry = entries[i]
-        if tracon_vertices is not None:
-            points = np.column_stack((lon, lat))
-            reached = tracon_region.contains_points(points)
-            # Include points on the boundary, independent of vertex ordering.
-            for a, b in zip(tracon_vertices, np.roll(tracon_vertices, -1, axis=0)):
-                edge = b - a
-                alpha = np.clip((points - a) @ edge / max(float(edge @ edge), 1e-30), 0, 1)
-                distance_sq = np.sum((points - a - alpha[:, None] * edge) ** 2, axis=1)
-                reached |= distance_sq <= 1e-14
-        else:
-            reached = np.zeros(len(times), dtype=bool)
-        if not reached[entry:].any():
-            reached = (np.isclose(lon, lon[-1], rtol=0, atol=1e-6) &
-                       np.isclose(lat, lat[-1], rtol=0, atol=1e-6))
-        arrival = entry + int(np.flatnonzero(reached[entry:])[0])
-        arrival_times.append(float(times[arrival]))
-    animation_end = max(arrival_times)
-    # Include every weather update and model waypoint, so changes occurring
-    # between model timesteps are visible, up to the last aircraft's arrival.
-    animation_times = sorted({float(t) for t in times if t <= animation_end} |
-                             {(stamp - reference).total_seconds() for stamp in stamps
-                              if reference <= stamp <= reference + timedelta(seconds=animation_end)})
-    fig, ax = plt.subplots(figsize=(8, 7), constrained_layout=True)
-
-    def draw(t):
-        ax.clear()
-        map_axes(ax)
-        stamp = reference + timedelta(seconds=t)
-        idx = bisect_right(stamps, stamp) - 1
-        weather(ax, frames[idx][1])
-        for i, ((lon, lat, _), color) in enumerate(zip(tracks, colors)):
-            if t < times[entries[i]]:
-                continue
-            track_time = min(t, arrival_times[i])
-            mask = (times >= times[entries[i]]) & (times <= track_time)
-            current_lon = np.interp(track_time, times, lon)
-            current_lat = np.interp(track_time, times, lat)
-            ax.plot(np.append(lon[mask], current_lon), np.append(lat[mask], current_lat),
-                    "-", color=color, label=str(flights[i][0]))
-            ax.plot(current_lon, current_lat, "o", color=color)
-            if shape == "square":
-                ax.add_patch(Rectangle((current_lon - clearance, current_lat - clearance),
-                                       2 * clearance, 2 * clearance, fill=False,
-                                       edgecolor=color, linewidth=1))
-        ax.set_title(f"{stamp:%Y-%m-%d %H:%M:%S} UTC | t={t/60:.1f} min\n"
-                     f"{shape} waypoint/end-cap separation; current weather only")
-        handles, labels = ax.get_legend_handles_labels()
-        handles.append(Patch(facecolor="tomato", alpha=0.3))
-        labels.append("Infeasible at any evaluated flight level")
-        ax.legend(handles, labels, fontsize=8)
-
-    animation = FuncAnimation(fig, draw, frames=animation_times, interval=500, repeat=False)
-    animation.save(output_dir / "weather_trajectories.gif", writer=PillowWriter(fps=2), dpi=100)
-    plt.close(fig)
-    print(f"Plots saved to {output_dir / 'trajectories.png'} and "
-          f"{output_dir / 'weather_trajectories.gif'}")
+# Shared with the SI model; importing these helpers does not run CWAM.
+from cwam_milp import utc_naive, load_weather_frames, add_weather_constraints, plot_weather_results
 
 
 # DAL1066, DAL498, EDV5018
@@ -378,7 +123,7 @@ k = 0.045      # induced drag factor
 
 try:
     # flights_df = pd.concat ([pd.read_csv("../2.1.1_Input_Data/entry_exit_points.csv")[:1], (pd.read_csv("../2.1.1_Input_Data/entry_exit_points.csv")[2:3])], ignore_index=True)
-    flights_df = pd.read_csv(_SCRIPT_DIR / "../2.1.1_Input_Data/entry_exit_points.csv")[:2]
+    flights_df = pd.read_csv(_SCRIPT_DIR / "../2.1.1_Input_Data/entry_exit_points.csv")[:args.flights]
     print(flights_df)
     flights_df = flights_df.sort_values(by='entry_rectime').reset_index(drop=True)
     flights_df = flights_df
@@ -453,6 +198,12 @@ print(f"Entry time indices for flights: {entry_indices}")
 
 m = Model("mip1")
 m.Params.NonConvex = 2
+m.Params.Seed = args.seed
+m.Params.Threads = args.threads
+if args.separation_mode == "discrete-validation" and WAYPOINT_SHAPE != "square":
+    raise SystemExit("Discrete validation requires --shape square")
+if args.flights < 1:
+    raise SystemExit("--flights must be positive")
 if args.time_limit is not None:
     m.Params.TimeLimit = args.time_limit
 
@@ -501,6 +252,11 @@ for j in range(n):
     m.addConstr(z[j][N-1] >= LinExpr(alt_vals_min, b[j].values()), f"alt_choice_min{j+1}")
 
 is_end = [[m.addVar(vtype=GRB.BINARY, name=f'is_end_{i}_{k}') for k in range(N)] for i in range(n)]
+# Entry flags otherwise permit bypassing separation at an unconstrained entry.
+for i in range(n):
+    for k in range(entry_indices[i]+1):
+        m.addConstr(is_end[i][k] == 0)
+
 
 # is_end = [[m.addVar(vtype=GRB.BINARY, name=f'is_end_{i}_{k}') for k in range(N)] for i in range(n)]
 
@@ -517,22 +273,24 @@ from capsule_geometry_slope import build_seg_geom_slope, add_capsule_direction_s
 
 # Generate actual CWAM weather for the complete optimization horizon, including
 # midnight crossings. Missing weather raises before optimization can proceed.
-weather_reference = utc_naive(pd.Timestamp(args.weather_start).to_pydatetime()
-                              if args.weather_start else min_time.to_pydatetime())
-print(f"Weather scenario starts at {weather_reference} UTC")
-weather_frames, tracon_polygon = load_weather_frames(
-    weather_reference,
-    weather_reference + timedelta(seconds=float(times[-1])),
-    apt_code=WEATHER_AIRPORT,
-    step_minutes=WEATHER_STEP_MINUTES,
-    cwam_options=CWAM_OPTIONS,
-    return_tracon=True,
-)
-weather_constraint_count = add_weather_constraints(
-    m, x, y, entry_indices, times, weather_reference, weather_frames,
-    step_minutes=WEATHER_STEP_MINUTES, epsilon=WEATHER_EPS_DEG,
-)
-print(f"Added {weather_constraint_count} weather exclusion groups from CWAM")
+if not args.no_weather:
+    weather_reference = utc_naive(pd.Timestamp(args.weather_start).to_pydatetime()
+                                  if args.weather_start else min_time.to_pydatetime())
+    print(f"Weather scenario starts at {weather_reference} UTC")
+    weather_frames, tracon_polygon = load_weather_frames(
+        weather_reference,
+        weather_reference + timedelta(seconds=float(times[-1])),
+        apt_code=WEATHER_AIRPORT,
+        step_minutes=WEATHER_STEP_MINUTES,
+        cwam_options=CWAM_OPTIONS,
+        return_tracon=True,
+        reuse_existing=args.reuse_weather,
+    )
+    weather_constraint_count = add_weather_constraints(
+        m, x, y, entry_indices, times, weather_reference, weather_frames,
+        step_minutes=WEATHER_STEP_MINUTES, epsilon=WEATHER_EPS_DEG,
+    )
+    print(f"Added {weather_constraint_count} weather exclusion groups from CWAM")
 
 
 obj = LinExpr()
@@ -570,7 +328,8 @@ for i in range(n):
 
         # Capsule geometry for the active-corner separation constraints:
         # segment length and direction-sign indicators for (diffx1, diffy1).
-        seg_geom[i][k] = build_seg_geom_slope(m, diffx1, diffy1, tag=f"{i}_{k}")
+        if args.separation_mode == "capsule":
+            seg_geom[i][k] = build_seg_geom_slope(m, diffx1, diffy1, tag=f"{i}_{k}")
 
         diffz1 = m.addVar(lb=-GRB.INFINITY, name=f'dz{i}_{k}')
         pos = m.addVar(vtype=GRB.BINARY)    
@@ -586,8 +345,9 @@ for i in range(n):
 
 
         # Fuel usage with gliding effect
-        speed = m.addVar()
-        m.addConstr(speed*speed == diffx1*diffx1 + diffy1*diffy1)
+        if args.separation_mode == "capsule":
+            speed = m.addVar()
+            m.addConstr(speed*speed == diffx1*diffx1 + diffy1*diffy1)
         def f(u):  return math.atan(u)
         lbx = -2
         ubx =  2    
@@ -720,6 +480,11 @@ for k in range(N):
     for i in range(n - 1):
         for j in range(i + 1, n):
             if k >= entry_indices[i] and k >= entry_indices[j]:
+                if args.separation_mode == "discrete-validation":
+                    add_square_sample(m, (x, y, z), is_end, i, j, k, 1.0,
+                                      SEP_HOR_NM, SEP_VERT_FT, f"waypoint_{i}_{j}_{k}",
+                                      point_only=True)
+                    continue
                 bin_vars = m.addVars(range(3), vtype=GRB.BINARY, name=f'bin_{i}_{j}_{k}')
                 m.addConstr(bin_vars[0] + bin_vars[1] + bin_vars[2] >= 1, name=f"sep_or_{i}_{j}_{k}")
 
@@ -762,7 +527,48 @@ for k in range(N):
                     name=f"sep_vert_{i}_{j}_{k}")
 
 m.setObjective(obj, GRB.MINIMIZE)
-m.optimize()
+m.update()
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+m.Params.LogFile = str(OUTPUT_DIR / "gurobi.log")
+start_metadata = dict(flight_ids=[f[0] for f in flights], entry_indices=entry_indices,
+                      steps=N, dt=DT, horizontal=SEP_HOR_NM, vertical=SEP_VERT_FT,
+                      shape=WAYPOINT_SHAPE, weather=not args.no_weather,
+                      units="latitude/longitude degrees and altitude feet",
+                      entry_positions=[list(map(float, f[1:4])) for f in flights])
+warm_start = None
+if args.warm_start:
+    from capsule_warm_start import apply_start
+    warm_start = apply_start(m, args.warm_start, start_metadata, (x, y, z), is_end, b,
+                             fixed_trajectory=args.fix_trajectory)
+build_seconds = time.perf_counter() - BUILD_STARTED
+if args.time_limit is not None:
+    experiment = solve_and_validate(m, (x, y, z), is_end, entry_indices,
+                                    SEP_HOR_NM, SEP_VERT_FT, args.separation_mode, args.time_limit)
+else:
+    experiment = solve_and_validate(m, (x, y, z), is_end, entry_indices,
+                                    SEP_HOR_NM, SEP_VERT_FT, args.separation_mode, float("inf"))
+m.update()
+summary = dict(mode=args.separation_mode, shape=WAYPOINT_SHAPE, flights=n, steps=N,
+               horizon_minutes=tN/60, dt=DT, weather=not args.no_weather,
+               seed=args.seed, threads=args.threads, build_seconds=build_seconds,
+               status=m.Status, solutions=m.SolCount, variables=m.NumVars,
+               binaries=m.NumBinVars, quadratic_constraints=m.NumQConstrs,
+               general_constraints=m.NumGenConstrs, flight_ids=[f[0] for f in flights],
+               entry_indices=entry_indices, **experiment)
+summary.update(warm_start=warm_start, fixed_trajectory=args.fix_trajectory)
+if m.SolCount:
+    summary.update(objective=m.ObjVal, bound=m.ObjBound, gap=m.MIPGap,
+                   constraint_violation=m.ConstrVio, bound_violation=m.BoundVio,
+                   integrality_violation=m.IntVio)
+(OUTPUT_DIR / "summary.json").write_text(json.dumps(summary, indent=2))
+if args.export_warm_start and m.SolCount:
+    from capsule_warm_start import save_start
+    if experiment['validation'] and experiment['validation']['passed']:
+        save_start(args.export_warm_start, start_metadata, (x, y, z), is_end, b,
+                   experiment['validation'])
+        print(f"Validated warm start saved to {args.export_warm_start}")
+    else:
+        print("Warm start was not exported because interval validation did not pass")
 if m.SolCount > 0:
     if m.status != GRB.OPTIMAL:
         print(f"Using feasible incumbent; solver status {m.status}; optimality not proven")
@@ -797,7 +603,7 @@ if m.SolCount > 0:
     solution_path = OUTPUT_DIR / "solution.csv"
     wide.to_csv(solution_path, index=False)
     print(f"Results saved to {solution_path}")
-    if args.plot:
+    if args.plot and not args.no_weather:
         plot_weather_results(wide, flights, entry_indices, weather_frames,
                              weather_reference, OUTPUT_DIR, WAYPOINT_SHAPE, SEP_HOR_NM,
                              tracon_polygon=tracon_polygon)

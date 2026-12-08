@@ -1,0 +1,159 @@
+Units: metres, seconds; separation: 152.4 m horizontal, 30.48 m vertical
+Component speed limits: east=98.829, north=259.455, vertical=5.08 m/s
+Set parameter Username
+Set parameter LicenseID to value 2876647
+Academic license - for non-commercial use only - expires 2027-10-20
+Set parameter NonConvex to value 2
+Set parameter Seed to value 0
+Set parameter Threads to value 4
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_start_ablation/run_673df7c1/n10_warm/gurobi.log"
+No warm-start file at /Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_start_ablation/run_673df7c1/n10_warm/warm_starts/347af476e77553cf/start.json; generating a validated discrete SI start (solve/validation limit 60s)
+Units: metres, seconds; separation: 152.4 m horizontal, 30.48 m vertical
+Component speed limits: east=98.829, north=259.455, vertical=5.08 m/s
+Set parameter NonConvex to value 2
+Set parameter Seed to value 0
+Set parameter Threads to value 4
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_start_ablation/run_673df7c1/n10_warm/warm_starts/347af476e77553cf/start_generation/gurobi.log"
+Set parameter TimeLimit to value 5.9999999125022441e+01
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  5.9999999125022441e+01
+NonConvex  2
+Threads  4
+
+Optimize a model with 9032 rows, 20060 columns and 22493 nonzeros (Min)
+Model fingerprint: 0xac5e0f21
+Model has 2676 linear objective coefficients and an objective constant of 4.4600000000000392e+02
+Model has 11520 simple general constraints
+  2007 ABS, 9513 INDICATOR
+Variable types: 10314 continuous, 9746 integer (9746 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 8e+04]
+  Objective range  [5e-04, 7e-01]
+  Bounds range     [1e+00, 2e+07]
+  RHS range        [1e+00, 3e+05]
+  GenCon rhs range [3e+01, 2e+02]
+  GenCon coe range [1e+00, 1e+00]
+
+Presolve added 6181 rows and 0 columns
+Presolve removed 0 rows and 4101 columns
+Presolve time: 0.17s
+Presolved: 15213 rows, 15959 columns, 52550 nonzeros
+Presolved model has 4116 SOS constraint(s)
+Variable types: 8131 continuous, 7828 integer (7828 binary)
+
+Root relaxation: objective 1.476666e+03, 13616 iterations, 0.08 seconds (0.20 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 1476.66601    0    5          - 1476.66601      -     -    0s
+H    0     0                    1521.4671824 1476.66601  2.94%     -    0s
+H    0     0                    1484.4179978 1476.66601  0.52%     -    0s
+
+Cutting planes:
+  Gomory: 2
+  Cover: 3
+  Implied bound: 2
+  Clique: 1
+  MIR: 67
+  StrongCG: 2
+
+Explored 1 nodes (13616 simplex iterations) in 0.40 seconds (0.75 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 3: 1484.42 1484.42 1521.47 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 1.484417997803e+03, best bound 1.484417997803e+03, gap 0.0000%
+VALIDATION round=0 conflicts=0
+Validated SI warm start generated at /Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_start_ablation/run_673df7c1/n10_warm/warm_starts/347af476e77553cf/start.json
+Using SI warm start: /Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_start_ablation/run_673df7c1/n10_warm/warm_starts/347af476e77553cf/start.json
+Set parameter TimeLimit to value 299.999999291962
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  299.999999291962
+NonConvex  2
+Threads  4
+
+Optimize a model with 18902 rows, 57258 columns and 64429 nonzeros (Min)
+Model fingerprint: 0xc4616f03
+Model has 2676 linear objective coefficients and an objective constant of 4.4600000000000392e+02
+Model has 9375 quadratic constraints
+Model has 37510 simple general constraints
+  2007 ABS, 35503 INDICATOR
+Variable types: 19689 continuous, 37569 integer (37569 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 8e+04]
+  QMatrix range    [1e+00, 1e+00]
+  QLMatrix range   [1e+00, 1e+00]
+  Objective range  [5e-04, 7e-01]
+  Bounds range     [1e+00, 2e+07]
+  RHS range        [1e+00, 3e+05]
+  QRHS range       [1e+00, 1e+00]
+  GenCon rhs range [1e-03, 2e+02]
+  GenCon coe range [1e+00, 1e+00]
+
+Warning: Completing partial solution with 35329 unfixed non-continuous variables out of 37569
+User MIP start produced solution with objective 1484.42 (0.12s)
+User MIP start produced solution with objective 1484.42 (0.12s)
+Loaded user MIP start with objective 1484.42
+
+Presolve added 31888 rows and 13919 columns
+Presolve time: 0.49s
+Presolved: 119634 rows, 85452 columns, 377254 nonzeros
+Presolved model has 22383 SOS constraint(s)
+Presolved model has 15612 bilinear constraint(s)
+
+Solving non-convex MIQCP to global optimality
+
+Variable types: 51062 continuous, 34390 integer (34390 binary)
+
+Deterministic concurrent LP optimizer: primal and dual simplex (primal and dual model)
+Showing primal log only...
+
+Root relaxation presolved: 20246 rows, 13439 columns, 70104 nonzeros
+
+Concurrent spin time: 0.02s
+
+Solved with dual simplex
+
+Root relaxation: objective 1.476248e+03, 8546 iterations, 0.24 seconds (0.38 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 1476.24844    0 12572 1484.41800 1476.24844  0.55%     -    3s
+     0     0 1477.18980    0 13035 1484.41800 1477.18980  0.49%     -    4s
+     0     0 1477.18980    0 13026 1484.41800 1477.18980  0.49%     -    4s
+     0     0     cutoff    0      1484.41800 1484.41800  0.00%     -    7s
+
+Cutting planes:
+  Learned: 13
+  Gomory: 2
+  Implied bound: 3985
+  MIR: 2
+  RLT: 1857
+
+Explored 1 nodes (18801 simplex iterations) in 7.03 seconds (8.98 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 2: 1484.42 1484.42 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 1.484417997803e+03, best bound 1.484417997803e+03, gap 0.0000%
+VALIDATION round=0 conflicts=0
+Solution quality statistics for model 'debug_si' :
+  Maximum violation:
+    Bound       : 9.09494702e-13 (f1_z_m[2])
+    Constraint  : 1.91924753e-08 (unit_norm_3_163)
+    Integrality : 0.00000000e+00
+Results saved to /Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_start_ablation/run_673df7c1/n10_warm/solution.csv; t=0 is 2023-12-22 01:08:57

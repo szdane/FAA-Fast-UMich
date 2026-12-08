@@ -1,0 +1,79 @@
+                 acId  entry_lat  ...      exit_alt         exit_rectime
+0  AAL1339_KDFWtoKDTW  40.523060  ...  16935.247072  2023-12-22 18:26:28
+1  AAL1358_KCLTtoKDTW  39.483779  ...  19135.938115  2023-12-22 18:29:29
+
+[2 rows x 9 columns]
+                 acId  entry_lat  ...      exit_alt         exit_rectime
+0  AAL1358_KCLTtoKDTW  39.483779  ...  19135.938115  2023-12-22 18:29:29
+1  AAL1339_KDFWtoKDTW  40.523060  ...  16935.247072  2023-12-22 18:26:28
+
+[2 rows x 9 columns]
+Reference start time (t=0): 2023-12-22 18:09:12 End time: 2023-12-22 18:29:29
+[['AAL1358_KCLTtoKDTW', 39.48377856415442, -82.11487060432266, 33000.0, 0.0, 41.67325559197591, -82.944942940868, 19135.938114592245, 1217.0], ['AAL1339_KDFWtoKDTW', 40.52306, -85.64, 29900.0, 212.0, 41.737257777814925, -84.17212215648293, 16935.247071787613, 1036.0]]
+Successfully loaded 2 flights from entry_exit_points.csv
+Horizon: 800 minutes; 161 steps; separation shape: square
+Entry time indices for flights: [0, 0]
+Set parameter Username
+Set parameter LicenseID to value 2876647
+Academic license - for non-commercial use only - expires 2027-10-20
+Set parameter NonConvex to value 2
+Set parameter Seed to value 0
+Set parameter Threads to value 4
+Set parameter TimeLimit to value 60
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/warm_starts/run_36454dee/discrete_n2/gurobi.log"
+Set parameter TimeLimit to value 5.9999999666993972e+01
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  5.9999999666993972e+01
+NonConvex  2
+Threads  4
+
+Optimize a model with 3059 rows, 4528 columns and 8164 nonzeros (Min)
+Model fingerprint: 0x2287031c
+Model has 1280 linear objective coefficients and an objective constant of 2.1333333333333246e+02
+Model has 3526 simple general constraints
+  960 ABS, 2566 INDICATOR
+Variable types: 2892 continuous, 1636 integer (1636 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 3e+04]
+  Objective range  [2e-04, 1e+00]
+  Bounds range     [1e+00, 1e+05]
+  RHS range        [4e-01, 3e+04]
+  GenCon rhs range [1e-06, 1e+02]
+  GenCon coe range [1e+00, 1e+00]
+
+Presolve added 2783 rows and 0 columns
+Presolve removed 0 rows and 704 columns
+Presolve time: 0.06s
+Presolved: 5842 rows, 3824 columns, 17386 nonzeros
+Variable types: 2235 continuous, 1589 integer (1589 binary)
+Found heuristic solution: objective 222.0630795
+
+Root relaxation: objective 1.255516e+01, 5092 iterations, 0.02 seconds (0.06 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   12.55516    0    1  222.06308   12.55516  94.3%     -    0s
+H    0     0                      12.9754590   12.55516  3.24%     -    0s
+
+Cutting planes:
+  Learned: 2
+
+Explored 1 nodes (5092 simplex iterations) in 0.17 seconds (0.36 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 2: 12.9755 222.063 
+
+Optimal solution found (tolerance 1.00e-04)
+Warning: max constraint violation (2.0000e-06) exceeds tolerance
+Warning: max general constraint violation (2.0000e-06) exceeds tolerance
+Best objective 1.297545901067e+01, best bound 1.297545901067e+01, gap 0.0000%
+VALIDATION round=0 conflicts=0
+Validated warm start saved to /Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/warm_starts/run_36454dee/validated_start_n2.json
+Obj: 12.9755
+Results saved to /Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/warm_starts/run_36454dee/discrete_n2/solution.csv

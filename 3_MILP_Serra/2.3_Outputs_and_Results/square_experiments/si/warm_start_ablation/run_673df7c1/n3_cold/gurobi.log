@@ -1,0 +1,122 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Mon Dec  7 13:12:51 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_start_ablation/run_673df7c1/n3_cold/gurobi.log"
+Set parameter TimeLimit to value 299.999999792024
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  299.999999792024
+NonConvex  2
+Threads  4
+
+Optimize a model with 4813 rows, 18327 columns and 19408 nonzeros (Min)
+Model fingerprint: 0xa8a1fce0
+Model has 1604 linear objective coefficients and an objective constant of 2.6733333333333218e+02
+Model has 3378 quadratic constraints
+Model has 12648 simple general constraints
+  1203 ABS, 11445 INDICATOR
+Variable types: 7233 continuous, 11094 integer (11094 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 8e+04]
+  QMatrix range    [1e+00, 1e+00]
+  QLMatrix range   [1e+00, 1e+00]
+  Objective range  [5e-04, 7e-01]
+  Bounds range     [1e+00, 1e+07]
+  RHS range        [1e+00, 3e+05]
+  QRHS range       [1e+00, 1e+00]
+  GenCon rhs range [1e-03, 2e+02]
+  GenCon coe range [1e+00, 1e+00]
+
+Presolve added 13418 rows and 7531 columns
+Presolve time: 0.14s
+Presolved: 46464 rows, 31677 columns, 139277 nonzeros
+Presolved model has 8499 SOS constraint(s)
+Presolved model has 6620 bilinear constraint(s)
+
+Solving non-convex MIQCP to global optimality
+
+Variable types: 20855 continuous, 10822 integer (10822 binary)
+Deterministic concurrent LP optimizer: primal and dual simplex
+Showing primal log only...
+
+Concurrent spin time: 0.01s
+
+Solved with dual simplex
+
+Root relaxation: objective 4.740502e+02, 3436 iterations, 0.06 seconds (0.13 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0  474.05016    0 4456          -  474.05016      -     -    0s
+     0     0  474.47035    0 3221          -  474.47035      -     -    1s
+     0     0  474.47035    0 3207          -  474.47035      -     -    1s
+     0     0  474.47035    0 3211          -  474.47035      -     -    1s
+     0     0  474.47035    0 3117          -  474.47035      -     -    1s
+     0     0  474.47035    0 3122          -  474.47035      -     -    1s
+     0     0  474.47035    0 3135          -  474.47035      -     -    1s
+     0     0  474.47035    0 3135          -  474.47035      -     -    2s
+     0     2  474.47035    0 3135          -  474.47035      -     -    4s
+     3     8  474.47035    2 3137          -  474.47035      -   3.3   28s
+    11    34  474.47035    4 3137          -  474.47035      -  15.7   31s
+    92   117  508.58585   15 3160          -  474.47035      -   227   35s
+   182   206  474.47035   26 3116          -  474.47035      -   185   40s
+   289   308  508.58585   39 3126          -  474.47035      -   164   45s
+   389   412  474.47035   51 3116          -  474.47035      -   155   50s
+   485   513  508.58585   62 3030          -  474.47035      -   156   56s
+   586   624  474.47290   75 3209          -  474.47035      -   153   60s
+   672   707  474.47035   86 3105          -  474.47035      -   151   65s
+   760   847  474.47035   96 3105          -  474.47035      -   135   72s
+   846  1022  474.47035  107 3105          -  474.47035      -   123   81s
+  1021  1187  474.47035  129 3107          -  474.47035      -   103   92s
+  1186  1394  474.47035  149 3131          -  474.47035      -  90.1  104s
+  1393  1558  474.47035  172 3140          -  474.47035      -  78.6  116s
+  1557  1653  474.47035  193 3148          -  474.47035      -  71.4  129s
+  1652  1883  503.89264  202 3466          -  474.47035      -  71.1  141s
+  1882  1985  495.77642  246 3597          -  474.47035      -  64.2  156s
+  1984  2042  474.47035  254 3818          -  474.47035      -  76.3  170s
+  2041  2092  474.47035  264 3977          -  474.47035      -  83.3  184s
+  2091  2296  474.47035  278 3966          -  474.47035      -  94.5  199s
+  2295  2684  474.47035  336 4036          -  474.47035      -   110  214s
+  2684  3035  503.89817  432 4098          -  474.47035      -   136  226s
+  3036  3256  474.47035  518 5057          -  474.47035      -   142  235s
+  3257  3700  474.47035  539 4595          -  474.47035      -   156  245s
+  3701  4258  474.47035  565 4916          -  474.47035      -   162  254s
+  4282  4661  474.47035  647 4901          -  474.47035      -   157  260s
+  4693  5235  474.47035  697 4982          -  474.47035      -   162  267s
+H 5268  4974                     898.2215683  474.47035  47.2%   162  268s
+  5270  4975  509.06218  308    1  898.22157  474.47035  47.2%   162  270s
+  5276  4979  474.47035  345   24  898.22157  474.47035  47.2%   162  275s
+  5284  4985  524.42209  588   27  898.22157  474.47035  47.2%   161  280s
+  5294  4992  508.39552  221    1  898.22157  474.47060  47.2%   170  286s
+  5298  4995  506.32438  590    7  898.22157  474.47060  47.2%   169  290s
+  5305  5000  474.47060  173    0  898.22157  474.47060  47.2%   169  295s
+H 5307  4750                     898.2103139  474.47060  47.2%   169  296s
+H 5310  4514                     897.2011795  474.47060  47.1%   169  299s
+H 5310  4288                     896.5345128  474.47060  47.1%   169  299s
+
+Cutting planes:
+  Learned: 1
+  Cover: 1
+  Implied bound: 77
+  Clique: 1
+  Flow cover: 2
+  RLT: 2323
+  Relax-and-lift: 5
+
+Explored 5313 nodes (945543 simplex iterations) in 300.00 seconds (567.82 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 5: 896.535 896.535 897.201 ... 898.222
+
+Time limit reached
+Best objective 8.965345128432e+02, best bound 4.744705991164e+02, gap 47.0773%
+Solution quality statistics for model 'debug_si' :
+  Maximum violation:
+    Bound       : 0.00000000e+00
+    Constraint  : 8.40468580e-07 (GC3200)
+    Integrality : 0.00000000e+00

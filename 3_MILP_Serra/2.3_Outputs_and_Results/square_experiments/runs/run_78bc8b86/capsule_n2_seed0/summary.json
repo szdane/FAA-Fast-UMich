@@ -1,0 +1,30 @@
+{
+  "mode": "capsule",
+  "shape": "square",
+  "flights": 2,
+  "steps": 161,
+  "horizon_minutes": 800.0,
+  "dt": 300.0,
+  "weather": false,
+  "seed": 0,
+  "threads": 4,
+  "build_seconds": 0.20179804100189358,
+  "status": 9,
+  "solutions": 0,
+  "variables": 11733,
+  "binaries": 6601,
+  "quadratic_constraints": 4321,
+  "general_constraints": 6080,
+  "flight_ids": [
+    "AAL1358_KCLTtoKDTW",
+    "AAL1339_KDFWtoKDTW"
+  ],
+  "entry_indices": [
+    0,
+    0
+  ],
+  "solve_wall_seconds": 60.00562708301004,
+  "cuts": 0,
+  "rounds": [],
+  "validation": null
+}

@@ -1,0 +1,124 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Tue Dec  8 12:18:58 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/weather_debug/gurobi.log"
+Set parameter TimeLimit to value 5.9999999333987944e+01
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  5.9999999333987944e+01
+NonConvex  2
+Threads  4
+
+Optimize a model with 7049 rows, 20488 columns and 24124 nonzeros (Min)
+Model fingerprint: 0x3261bbb1
+Model has 1280 linear objective coefficients and an objective constant of 2.1333333333333246e+02
+Model has 30086 simple general constraints
+  960 ABS, 29126 INDICATOR
+Variable types: 2892 continuous, 17596 integer (17596 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 3e+04]
+  Objective range  [2e-04, 1e+00]
+  Bounds range     [1e+00, 1e+05]
+  RHS range        [4e-01, 3e+04]
+  GenCon rhs range [1e-06, 1e+02]
+  GenCon coe range [2e-01, 1e+00]
+
+Presolve added 35198 rows and 3410 columns
+Presolve time: 0.40s
+Presolved: 42247 rows, 23898 columns, 156334 nonzeros
+Variable types: 2235 continuous, 21663 integer (21663 binary)
+Found heuristic solution: objective 248.1856937
+Deterministic concurrent LP optimizer: primal and dual simplex
+Showing primal log only...
+
+Concurrent spin time: 0.00s
+
+Solved with dual simplex
+
+Root relaxation: objective 1.255516e+01, 16119 iterations, 0.19 seconds (0.37 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   12.55516    0    1  248.18569   12.55516  94.9%     -    0s
+H    0     0                      12.9754590   12.55516  3.24%     -    0s
+
+Explored 1 nodes (16611 simplex iterations) in 1.36 seconds (2.28 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 2: 12.9755 248.186 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 1.297545900968e+01, best bound 1.297545900968e+01, gap 0.0000%
+
+Gurobi 13.0.3 (mac64[arm]) logging started Tue Dec  8 12:24:13 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/weather_debug/gurobi.log"
+Set parameter TimeLimit to value 5.9999999542022124e+01
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  5.9999999542022124e+01
+NonConvex  2
+Threads  4
+
+Optimize a model with 7049 rows, 20488 columns and 24124 nonzeros (Min)
+Model fingerprint: 0x96cfd2be
+Model has 1280 linear objective coefficients and an objective constant of 2.1333333333333246e+02
+Model has 30086 simple general constraints
+  960 ABS, 29126 INDICATOR
+Variable types: 2892 continuous, 17596 integer (17596 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 3e+04]
+  Objective range  [2e-04, 1e+00]
+  Bounds range     [1e+00, 1e+05]
+  RHS range        [4e-01, 3e+04]
+  GenCon rhs range [1e-06, 1e+02]
+  GenCon coe range [2e-01, 1e+00]
+
+Presolve added 35198 rows and 3410 columns
+Presolve time: 0.41s
+Presolved: 42247 rows, 23898 columns, 156334 nonzeros
+Variable types: 2235 continuous, 21663 integer (21663 binary)
+Found heuristic solution: objective 248.1856937
+Deterministic concurrent LP optimizer: primal and dual simplex
+Showing primal log only...
+
+Concurrent spin time: 0.00s
+
+Solved with dual simplex
+
+Root relaxation: objective 1.255516e+01, 16368 iterations, 0.21 seconds (0.37 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   12.55516    0   10  248.18569   12.55516  94.9%     -    0s
+H    0     0                      15.1957106   12.55516  17.4%     -    0s
+H    0     0                      14.4297879   12.97546  10.1%     -    1s
+H    0     0                      12.9754590   12.97546  0.00%     -    1s
+     0     0   12.97546    0    6   12.97546   12.97546  0.00%     -    1s
+
+Cutting planes:
+  Gomory: 2
+  Cover: 3
+  Implied bound: 1
+  MIR: 8
+  StrongCG: 1
+  RLT: 5
+  Relax-and-lift: 72
+
+Explored 1 nodes (16921 simplex iterations) in 1.22 seconds (2.03 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 4: 12.9755 14.4298 15.1957 248.186 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 1.297545900968e+01, best bound 1.297545900968e+01, gap 0.0000%

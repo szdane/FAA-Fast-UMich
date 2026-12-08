@@ -1,0 +1,56 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Sun Nov 15 22:53:15 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/runs/run_13623ac9/discrete-validation_n2_seed0/gurobi.log"
+Set parameter TimeLimit to value 2.9999999958300032e+02
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  2.9999999958300032e+02
+NonConvex  2
+Threads  4
+
+Optimize a model with 3059 rows, 4528 columns and 8164 nonzeros (Min)
+Model fingerprint: 0x2287031c
+Model has 1280 linear objective coefficients and an objective constant of 2.1333333333333246e+02
+Model has 3526 simple general constraints
+  960 ABS, 2566 INDICATOR
+Variable types: 2892 continuous, 1636 integer (1636 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 3e+04]
+  Objective range  [2e-04, 1e+00]
+  Bounds range     [1e+00, 1e+05]
+  RHS range        [4e-01, 3e+04]
+  GenCon rhs range [1e-06, 1e+02]
+  GenCon coe range [1e+00, 1e+00]
+
+Presolve added 2783 rows and 0 columns
+Presolve removed 0 rows and 704 columns
+Presolve time: 0.06s
+Presolved: 5842 rows, 3824 columns, 17386 nonzeros
+Variable types: 2235 continuous, 1589 integer (1589 binary)
+Found heuristic solution: objective 222.0630795
+
+Root relaxation: objective 1.255516e+01, 5092 iterations, 0.02 seconds (0.06 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   12.55516    0    1  222.06308   12.55516  94.3%     -    0s
+H    0     0                      12.9754590   12.55516  3.24%     -    0s
+
+Cutting planes:
+  Learned: 2
+
+Explored 1 nodes (5092 simplex iterations) in 0.17 seconds (0.36 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 2: 12.9755 222.063 
+
+Optimal solution found (tolerance 1.00e-04)
+Warning: max constraint violation (2.0000e-06) exceeds tolerance
+Warning: max general constraint violation (2.0000e-06) exceeds tolerance
+Best objective 1.297545901067e+01, best bound 1.297545901067e+01, gap 0.0000%

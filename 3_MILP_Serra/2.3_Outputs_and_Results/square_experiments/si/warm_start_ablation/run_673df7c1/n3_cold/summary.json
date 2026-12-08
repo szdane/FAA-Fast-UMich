@@ -1,0 +1,73 @@
+{
+  "mode": "capsule",
+  "formulation": "si-unit-vector-v1",
+  "units": "metres_seconds",
+  "position_units": "m",
+  "time_units": "s",
+  "horizontal_separation_m": 152.4,
+  "vertical_separation_m": 30.48,
+  "shape": "square",
+  "flights": 3,
+  "steps": 161,
+  "horizon_minutes": 800.0,
+  "dt": 300.0,
+  "weather": false,
+  "weather_scenario": null,
+  "seed": 0,
+  "threads": 4,
+  "build_seconds": 0.798163250030484,
+  "time_limit_seconds": 300.0,
+  "status": 9,
+  "solutions": 5,
+  "variables": 18327,
+  "binaries": 11094,
+  "quadratic_constraints": 3378,
+  "general_constraints": 12648,
+  "flight_ids": [
+    "AAL1436_KPHLtoKDTW",
+    "AAL1358_KCLTtoKDTW",
+    "AAL1339_KDFWtoKDTW"
+  ],
+  "entry_indices": [
+    0,
+    39,
+    40
+  ],
+  "epoch": "2023-12-22 14:50:17",
+  "warm_start": null,
+  "fixed_trajectory": false,
+  "solve_wall_seconds": 300.0125323329703,
+  "cuts": 0,
+  "rounds": [
+    {
+      "iteration": 0,
+      "runtime": 300.00405383110046,
+      "objective": 896.5345128431727,
+      "gap": 0.4707726336025904,
+      "conflicts": 1,
+      "minimum_normalized_clearance": 2.1961533158472316e-12
+    }
+  ],
+  "validation": {
+    "checked_intervals": 362,
+    "minimum_normalized_clearance": 2.1961533158472316e-12,
+    "conflicts": [
+      {
+        "i": 0,
+        "j": 1,
+        "k": 160,
+        "alpha": 0.9999999999991406,
+        "normalized_clearance": 2.1961533158472316e-12,
+        "point_only": false
+      }
+    ],
+    "passed": false,
+    "tolerance": 1e-05
+  },
+  "objective": 896.5345128431727,
+  "bound": 474.4705991163769,
+  "gap": 0.4707726336025904,
+  "constraint_violation": 8.404685795664903e-07,
+  "bound_violation": 0.0,
+  "integrality_violation": 0.0
+}

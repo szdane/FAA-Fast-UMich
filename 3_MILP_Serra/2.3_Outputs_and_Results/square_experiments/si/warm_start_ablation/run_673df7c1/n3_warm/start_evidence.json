@@ -1,0 +1,9 @@
+{
+  "loaded": false,
+  "log_lines": [
+    "User MIP start did not produce a new incumbent solution",
+    "Processed MIP start in 3.46 seconds (5.12 work units)",
+    "Another try with MIP start"
+  ],
+  "interpretation": "No start-loading confirmation. This does not prove trajectory infeasibility."
+}

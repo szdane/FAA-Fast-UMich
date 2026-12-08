@@ -1,0 +1,74 @@
+Units: metres, seconds; separation: 152.4 m horizontal, 30.48 m vertical
+Component speed limits: east=98.829, north=259.455, vertical=5.08 m/s
+Set parameter Username
+Set parameter LicenseID to value 2876647
+Academic license - for non-commercial use only - expires 2027-10-20
+Set parameter NonConvex to value 2
+Set parameter Seed to value 0
+Set parameter Threads to value 4
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_starts/run_cbdda45e/warm_capsule_n2/gurobi.log"
+Set parameter TimeLimit to value 299.999999666994
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  299.999999666994
+NonConvex  2
+Threads  4
+
+Optimize a model with 2421 rows, 9968 columns and 9772 nonzeros (Min)
+Model fingerprint: 0x52dc67de
+Model has 1280 linear objective coefficients and an objective constant of 2.1333333333333246e+02
+Model has 1920 quadratic constraints
+Model has 6730 simple general constraints
+  960 ABS, 5770 INDICATOR
+Variable types: 4806 continuous, 5162 integer (5162 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 8e+04]
+  QMatrix range    [1e+00, 1e+00]
+  QLMatrix range   [1e+00, 1e+00]
+  Objective range  [5e-04, 7e-01]
+  Bounds range     [1e+00, 1e+07]
+  RHS range        [1e+00, 3e+05]
+  QRHS range       [1e+00, 1e+00]
+  GenCon rhs range [1e-03, 2e+02]
+  GenCon coe range [1e+00, 1e+00]
+
+Warning: Completing partial solution with 4812 unfixed non-continuous variables out of 5162
+User MIP start produced solution with objective 315.397 (0.03s)
+User MIP start produced solution with objective 315.397 (0.03s)
+Loaded user MIP start with objective 315.397
+
+Presolve added 7640 rows and 3486 columns
+Presolve time: 0.07s
+Presolved: 28503 rows, 17267 columns, 82789 nonzeros
+Presolved model has 3946 SOS constraint(s)
+Presolved model has 4452 bilinear constraint(s)
+
+Solving non-convex MIQCP to global optimality
+
+Variable types: 12235 continuous, 5032 integer (5032 binary)
+
+Root relaxation: objective 3.149768e+02, 20584 iterations, 0.74 seconds (2.23 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0     cutoff    0       315.39701  315.39701  0.00%     -    1s
+
+Explored 1 nodes (22152 simplex iterations) in 1.02 seconds (2.85 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 2: 315.397 315.397 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 3.153970136249e+02, best bound 3.153970136249e+02, gap 0.0000%
+VALIDATION round=0 conflicts=0
+Solution quality statistics for model 'debug_si' :
+  Maximum violation:
+    Bound       : 0.00000000e+00
+    Constraint  : 7.41726538e-07 (segment_east_1_2)
+    Integrality : 0.00000000e+00
+Results saved to /Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_starts/run_cbdda45e/warm_capsule_n2/solution.csv; t=0 is 2023-12-22 18:09:12

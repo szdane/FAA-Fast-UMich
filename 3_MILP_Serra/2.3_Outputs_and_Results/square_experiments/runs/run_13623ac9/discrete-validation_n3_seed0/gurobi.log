@@ -1,0 +1,60 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Sun Nov 15 22:58:17 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/runs/run_13623ac9/discrete-validation_n3_seed0/gurobi.log"
+Set parameter TimeLimit to value 2.9999999962502625e+02
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  2.9999999962502625e+02
+NonConvex  2
+Threads  4
+
+Optimize a model with 4316 rows, 7211 columns and 11883 nonzeros (Min)
+Model fingerprint: 0x56956784
+Model has 1604 linear objective coefficients and an objective constant of 2.6733333333333218e+02
+Model has 5392 simple general constraints
+  1203 ABS, 4189 INDICATOR
+Variable types: 4101 continuous, 3110 integer (3110 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 3e+04]
+  Objective range  [2e-04, 1e+00]
+  Bounds range     [1e+00, 1e+05]
+  RHS range        [4e-01, 3e+04]
+  GenCon rhs range [1e-06, 1e+02]
+  GenCon coe range [1e+00, 1e+00]
+
+Presolve added 4120 rows and 0 columns
+Presolve removed 0 rows and 1440 columns
+Presolve time: 0.09s
+Presolved: 8436 rows, 5771 columns, 26165 nonzeros
+Variable types: 2805 continuous, 2966 integer (2966 binary)
+
+Root relaxation: objective 1.992293e+01, 9064 iterations, 0.04 seconds (0.09 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   19.92293    0    2          -   19.92293      -     -    0s
+H    0     0                      20.7826208   19.92293  4.14%     -    0s
+     0     0     cutoff    0        20.78262   20.78262  0.00%     -    0s
+
+Cutting planes:
+  Learned: 3
+  Gomory: 1
+  Cover: 2
+  MIR: 1
+  Relax-and-lift: 1
+
+Explored 1 nodes (9084 simplex iterations) in 0.24 seconds (0.49 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 1: 20.7826 
+
+Optimal solution found (tolerance 1.00e-04)
+Warning: max constraint violation (2.0000e-06) exceeds tolerance
+Warning: max general constraint violation (2.0000e-06) exceeds tolerance
+Best objective 2.078262084250e+01, best bound 2.078262084255e+01, gap 0.0000%

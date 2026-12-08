@@ -1,0 +1,58 @@
+{
+  "mode": "capsule",
+  "shape": "square",
+  "flights": 2,
+  "steps": 161,
+  "horizon_minutes": 800.0,
+  "dt": 300.0,
+  "weather": false,
+  "seed": 0,
+  "threads": 4,
+  "build_seconds": 0.20205999998142943,
+  "status": 2,
+  "solutions": 4,
+  "variables": 11733,
+  "binaries": 6601,
+  "quadratic_constraints": 4321,
+  "general_constraints": 6080,
+  "flight_ids": [
+    "AAL1358_KCLTtoKDTW",
+    "AAL1339_KDFWtoKDTW"
+  ],
+  "entry_indices": [
+    0,
+    0
+  ],
+  "solve_wall_seconds": 0.05895666702417657,
+  "cuts": 0,
+  "rounds": [
+    {
+      "iteration": 0,
+      "runtime": 0.05688595771789551,
+      "objective": 0.0,
+      "gap": 0.0,
+      "conflicts": 0,
+      "minimum_normalized_clearance": 16.052725175585127
+    }
+  ],
+  "validation": {
+    "checked_intervals": 5,
+    "minimum_normalized_clearance": 16.052725175585127,
+    "conflicts": [],
+    "passed": true,
+    "tolerance": 1e-05
+  },
+  "warm_start": {
+    "source": "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/warm_starts/run_5cb0c150/validated_start_n2.json",
+    "shared_variables": 1316,
+    "fixed_positions": 966,
+    "auxiliary_variables": "Unspecified; Gurobi must complete the partial start"
+  },
+  "fixed_trajectory": true,
+  "objective": 0.0,
+  "bound": 0.0,
+  "gap": 0.0,
+  "constraint_violation": 1.0000003385357559e-06,
+  "bound_violation": 0.0,
+  "integrality_violation": 0.0
+}

@@ -1,0 +1,53 @@
+{
+  "mode": "discrete-validation",
+  "shape": "square",
+  "flights": 3,
+  "steps": 161,
+  "horizon_minutes": 800.0,
+  "dt": 300.0,
+  "weather": false,
+  "seed": 0,
+  "threads": 4,
+  "build_seconds": 0.08433845796389505,
+  "status": 2,
+  "solutions": 1,
+  "variables": 7211,
+  "binaries": 3110,
+  "quadratic_constraints": 0,
+  "general_constraints": 5392,
+  "flight_ids": [
+    "AAL1436_KPHLtoKDTW",
+    "AAL1358_KCLTtoKDTW",
+    "AAL1339_KDFWtoKDTW"
+  ],
+  "entry_indices": [
+    0,
+    39,
+    40
+  ],
+  "solve_wall_seconds": 0.24158083298243582,
+  "cuts": 0,
+  "rounds": [
+    {
+      "iteration": 0,
+      "runtime": 0.23963117599487305,
+      "objective": 20.78262084249866,
+      "gap": 0.0,
+      "conflicts": 0,
+      "minimum_normalized_clearance": 25.132336158603984
+    }
+  ],
+  "validation": {
+    "checked_intervals": 4,
+    "minimum_normalized_clearance": 25.132336158603984,
+    "conflicts": [],
+    "passed": true,
+    "tolerance": 1e-05
+  },
+  "objective": 20.78262084249866,
+  "bound": 20.782620842551097,
+  "gap": 0.0,
+  "constraint_violation": 2.0000003385357556e-06,
+  "bound_violation": 0.0,
+  "integrality_violation": 0.0
+}

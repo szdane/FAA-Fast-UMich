@@ -1,0 +1,27 @@
+{
+  "saved": true,
+  "status": 2,
+  "solutions": 1,
+  "time_limit_seconds": 60.0,
+  "build_seconds": 0.033904084004461765,
+  "solve_wall_seconds": 0.13756687502609566,
+  "cuts": 0,
+  "rounds": [
+    {
+      "iteration": 0,
+      "runtime": 0.13610601425170898,
+      "objective": 315.3970136249136,
+      "gap": 0.0,
+      "conflicts": 0,
+      "minimum_normalized_clearance": 792.8248528762196
+    }
+  ],
+  "validation": {
+    "checked_intervals": 5,
+    "minimum_normalized_clearance": 792.8248528762196,
+    "conflicts": [],
+    "passed": true,
+    "tolerance": 1e-05
+  },
+  "objective": 315.3970136249136
+}

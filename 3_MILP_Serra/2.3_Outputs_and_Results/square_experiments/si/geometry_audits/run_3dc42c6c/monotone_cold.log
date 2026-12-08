@@ -1,0 +1,75 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Mon Nov 16 13:08:59 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/geometry_audits/run_3dc42c6c/monotone_cold.log"
+Set parameter TimeLimit to value 8
+Set parameter Threads to value 4
+Set parameter Seed to value 0
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  8
+LogToConsole  0
+NonConvex  2
+Threads  4
+
+Optimize a model with 2741 rows, 9968 columns and 10412 nonzeros (Min)
+Model fingerprint: 0xdf83377a
+Model has 1280 linear objective coefficients and an objective constant of 2.1333333333333246e+02
+Model has 1920 quadratic constraints
+Model has 6730 simple general constraints
+  960 ABS, 5770 INDICATOR
+Variable types: 4806 continuous, 5162 integer (5162 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 8e+04]
+  QMatrix range    [1e+00, 1e+00]
+  QLMatrix range   [1e+00, 1e+00]
+  Objective range  [5e-04, 7e-01]
+  Bounds range     [1e+00, 1e+07]
+  RHS range        [1e+00, 3e+05]
+  QRHS range       [1e+00, 1e+00]
+  GenCon rhs range [1e-03, 2e+02]
+  GenCon coe range [1e+00, 1e+00]
+
+Presolve added 7630 rows and 3486 columns
+Presolve time: 0.13s
+Presolved: 28813 rows, 17267 columns, 83126 nonzeros
+Presolved model has 3946 SOS constraint(s)
+Presolved model has 4452 bilinear constraint(s)
+
+Solving non-convex MIQCP to global optimality
+
+Variable types: 12235 continuous, 5032 integer (5032 binary)
+Found heuristic solution: objective 615.9479099
+
+Root relaxation: objective 3.147416e+02, 17768 iterations, 0.60 seconds (1.88 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0  314.74165    0 4428  615.94791  314.74165  48.9%     -    0s
+     0     0  315.39701    0 4412  615.94791  315.39701  48.8%     -    1s
+     0     0  315.39701    0 4408  615.94791  315.39701  48.8%     -    1s
+     0     0  315.39701    0 4412  615.94791  315.39701  48.8%     -    4s
+     0     0  315.39701    0 4417  615.94791  315.39701  48.8%     -    4s
+     0     0  315.39701    0 4335  615.94791  315.39701  48.8%     -    5s
+     0     0  315.39701    0 4335  615.94791  315.39701  48.8%     -    5s
+     0     2  315.39701    0 4335  615.94791  315.39701  48.8%     -    6s
+
+Cutting planes:
+  Learned: 1
+  Gomory: 1
+  Implied bound: 1036
+  MIR: 1
+  RLT: 1732
+
+Explored 7 nodes (30598 simplex iterations) in 8.01 seconds (11.27 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 1: 615.948 
+
+Time limit reached
+Best objective 6.159479098637e+02, best bound 3.153970136249e+02, gap 48.7949%

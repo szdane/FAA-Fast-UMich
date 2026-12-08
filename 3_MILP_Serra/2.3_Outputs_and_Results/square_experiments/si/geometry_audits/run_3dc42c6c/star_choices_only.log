@@ -1,0 +1,49 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Mon Nov 16 13:08:49 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/geometry_audits/run_3dc42c6c/star_choices_only.log"
+Set parameter TimeLimit to value 8
+Set parameter Threads to value 4
+Set parameter Seed to value 0
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  8
+LogToConsole  0
+NonConvex  2
+Threads  4
+
+Optimize a model with 2421 rows, 9968 columns and 9772 nonzeros (Min)
+Model fingerprint: 0x3167e07f
+Model has 1280 linear objective coefficients and an objective constant of 2.1333333333333246e+02
+Model has 1920 quadratic constraints
+Model has 6730 simple general constraints
+  960 ABS, 5770 INDICATOR
+Variable types: 4806 continuous, 5162 integer (5162 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 8e+04]
+  QMatrix range    [1e+00, 1e+00]
+  QLMatrix range   [1e+00, 1e+00]
+  Objective range  [5e-04, 7e-01]
+  Bounds range     [1e+00, 1e+07]
+  RHS range        [1e+00, 3e+05]
+  QRHS range       [1e+00, 1e+00]
+  GenCon rhs range [1e-03, 2e+02]
+  GenCon coe range [1e+00, 1e+00]
+
+Warning: Completing partial solution with 5134 unfixed non-continuous variables out of 5162
+Processing user MIP start: 227 nodes explored in subMIP, total elapsed time 5s
+User MIP start did not produce a new incumbent solution
+Processed MIP start in 8.01 seconds (23.17 work units)
+
+
+Explored 0 nodes (0 simplex iterations) in 8.01 seconds (23.17 work units)
+Thread count was 1 (of 16 available processors)
+
+Solution count 0
+
+Time limit reached
+Best objective -, best bound -, gap -

@@ -1,0 +1,5 @@
+# SI comparison and capsule warm-start experiments; Gurobi also needs a license.
+gurobipy
+numpy
+pandas
+openap

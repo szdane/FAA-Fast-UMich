@@ -1,0 +1,20 @@
+{
+  "near": [
+    0,
+    0
+  ],
+  "far": [
+    1000,
+    1000
+  ],
+  "point": [
+    380.0,
+    620.0
+  ],
+  "horizontal": 152.4,
+  "capsule_status": 2,
+  "capsule_accepts": true,
+  "swept_square_normalized_clearance": 0.7874015748031495,
+  "alpha": 0.49999999999999994,
+  "euclidean_distance": 169.70562748477138
+}

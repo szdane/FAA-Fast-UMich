@@ -46,10 +46,13 @@ about operational separation requirements.
 
 ## Files and behavior
 
-- `milp_multiple_Debug_SI.py`: independent, runnable migration; existing edited
-  files are untouched. Converts entry coordinates and STAR fixes before model
-  construction. Weather is omitted, matching the original's commented-out
-  weather constraints. The existing inactive fuel calculations are omitted.
+- `milp_multiple_Debug_SI.py`: runnable migration. Converts entry coordinates,
+  STAR fixes, and CWAM weather bounds before applying SI constraints. Weather
+  is enabled by default; `--no-weather` disables it. The existing inactive
+  fuel calculations are omitted.
+- `5_Weather/cwam_milp.py` (repository path):
+  shared CWAM loading, segment exclusion, projection envelopes, and plots used
+  by both debug scripts. Importing helpers never downloads weather or solves.
 - `capsule_geometry_si.py`: bounded unit direction vectors replace scalar slopes;
   linear indicators gate distances/projections in metres. Quadratic equalities
   define nonlinear quantities before indicator constraints are applied. There
@@ -60,9 +63,10 @@ about operational separation requirements.
 The octagonal waypoint clearance is retained. Vertical separation is split
 into two linear indicator branches instead of a squared-distance inequality.
 Position bounds follow from entry position, elapsed time, and component speed
-limits. Entry `is_end` flags are fixed to zero: the original unconstrained flags
-could bypass separation at entry. Arrival still bypasses separation as in the
-original; this is not a change to the final-waypoint separation policy.
+limits. Entry `is_end` flags are fixed to zero in both current debug scripts;
+unconstrained flags could bypass aircraft separation at entry. Arrival still
+bypasses aircraft separation as in the original. Weather constraints remain
+active at the terminal positions through the horizon.
 
 This is a **nonconvex MIQCP**, despite the MILP filename. Indicators can improve
 numerical behavior but do not guarantee faster solving. A unit-consistent model
@@ -79,8 +83,8 @@ From this directory, using Python with `gurobipy`, `numpy`, `pandas`, and `opena
 
 ```sh
 python3 -m unittest test_capsule_geometry_si.py
-python3 milp_multiple_Debug_SI.py --build-only
-python3 milp_multiple_Debug_SI.py --time-limit 60
+python3 milp_multiple_Debug_SI.py --no-weather --build-only
+python3 milp_multiple_Debug_SI.py --no-weather --time-limit 60
 ```
 
 Input/output paths are anchored to the script directory. Output is
@@ -94,7 +98,66 @@ still extends through the latest selected recorded exit. Reducing the horizon
 changes the feasible problem. A time limit may return a feasible incumbent
 without proving optimality; inspect the solver status, gap, and quality report.
 
-## Verification performed
+## Weather integration and feature parity
+
+With the weather dependencies installed (see repository `requirements.txt`
+in addition to `3_MILP_Serra/requirements_experiments.txt`), replay weather and
+save the route overview and animation:
+
+```sh
+python3 milp_multiple_Debug_SI.py --shape square --horizon-minutes 60 \
+  --weather-start 2026-09-03T19:00:00Z --time-limit 300 --plot
+```
+
+The CLI downloads CWAM through the actual rounded model horizon, across UTC
+midnight when necessary. Naive flight timestamps are assumed UTC. The loader
+unions blocked cells across evaluated flight levels, so aircraft cannot climb
+over blocked cells. Missing snapshots or levels stop the run. Each trajectory
+segment is split at snapshot boundaries and each portion must remain on one
+exterior side of every blocked box, including terminal holding positions.
+
+Geographic cells become conservative east/north bounding boxes in the same
+OpenAP projection as the trajectories. All four curved edges are sampled with
+surface spacing at most 20 m, then padded by half that spacing times an upper
+bound on projection stretch. Coordinate extrema occur on the projected cell
+boundary; the padding covers positions between edge samples. A further
+`WEATHER_EPS_M = 10` metre clearance applies to each exclusion. This adds some
+conservatism relative to geographic cells; corners alone would miss curved-edge
+extrema. Cells outside the local projection hemisphere are rejected.
+
+`--plot` writes metre-coordinate `trajectories.png` and
+`weather_trajectories.gif`, showing the actual projected exclusion boxes and
+the projected CWAM TRACON hull. `weather_frames.json` records the constrained
+boxes and timestamps. Summaries and weather-enabled warm starts include a
+scenario fingerprint, preventing a start from a different replay/configuration
+from being accepted. Existing no-weather start metadata remains compatible.
+`build_model` remains an offline builder for programmatic callers; call
+`add_weather_to_model` explicitly to attach CWAM. `--build-only` includes weather
+unless `--no-weather` is supplied. Experiment runners continue to pass
+`--no-weather` explicitly.
+
+| Feature | SI status compared with geographic debug |
+| --- | --- |
+| CWAM loading, replay, full-horizon segment exclusion, PNG/GIF | Supported |
+| STAR selection and altitude windows, entry timing, component speed limits | Supported; coordinates, altitude and speed limits converted to SI |
+| Capsule shapes, discrete square refinement, warm starts and fixed trajectories | Supported |
+| Time and distance objective | Supported; all distance axes now use consistent physical units |
+| Fuel/emissions and glide-ratio costs | Not implemented; these are also inactive/commented out in geographic debug |
+| Continuous-time aircraft separation | Square modes provide numerical interval validation; capsule constraints alone do not guarantee it |
+| Altitude-dependent weather avoidance | Neither debug version supports it; weather is excluded horizontally at every altitude |
+
+The SI formulation intentionally replaces scalar slopes and explicit large-M
+separation constraints with bounded direction vectors and indicators. Unused
+fuel/speed auxiliaries and the original climb-sign bookkeeping are not copied;
+they do not contribute an active fuel or glide objective in the original.
+
+Offline SI weather and CLI regression checks (mock CWAM, working Gurobi license):
+
+```sh
+python3 -m unittest test_si_weather.py -v
+```
+
+## Initial migration verification (without weather)
 
 - Five test methods passed, including 60 moving-direction/endpoint probes,
   nine stationary shape probes, two disabled branches, diagonal octagon checks,
@@ -114,3 +177,56 @@ without proving optimality; inspect the solver status, gap, and quality report.
 Gurobi's guidance explains the interaction between large M and integrality
 tolerance, and the tradeoffs of indicators:
 https://docs.gurobi.com/projects/optimizer/en/current/concepts/numericguide/tolerances_scaling.html
+
+
+## Automatic capsule warm starts
+
+The SI CLI can create its own start without a path or a separate runner:
+
+```sh
+python3 milp_multiple_Debug_SI.py --shape square --warm-start --no-weather \
+  --warm-start-time-limit 60 --time-limit 300
+```
+
+Omit `--no-weather` to use CWAM, optionally with `--weather-start`. The
+preliminary discrete model uses the same flights, time grid, STAR choices,
+limits, objective, and already loaded weather frames as the capsule model.
+It refines aircraft conflicts and saves only an incumbent that passes full
+interval validation. The capsule model then loads those shared variables.
+Generating a valid start does not establish that Gurobi can complete the
+capsule auxiliary variables; inspect the capsule solver log for start acceptance.
+
+Bare `--warm-start` stores the result at
+`<output directory>/warm_starts/<settings hash>/start.json`. Matching cached
+starts are reused; changes to flight inputs, time grid, STAR configuration,
+clearances or weather get a different cache entry. The resolved path is printed
+and recorded in `summary.json`. The preliminary solve has its own
+`--warm-start-time-limit` (60 s by default), additional to the capsule
+`--time-limit`. Its log and validation summary are kept beside the start in
+`start_generation/`; capsule solve timing excludes this preparation stage.
+
+`--warm-start some/path/start.json` also generates the file if it is missing.
+An existing incompatible file is rejected without overwriting it. Older
+degree-based files cannot be used as SI starts. If the preliminary solve has no
+validated incumbent, no start is saved and the CLI reports that it is continuing
+the capsule solve without a start. `--fix-trajectory` instead stops, because it
+requires a validated trajectory. `--build-only` never runs the preliminary solve.
+Warm starts continue to require capsule mode and `--shape square`.
+
+## SI comparison and warm-start runners
+
+`run_square_experiments.py` and `run_capsule_warm_start.py` now both use this SI
+model. The comparison supplies `--shape square`; both the capsule and discrete
+methods use 152.4 m horizontal / 30.48 m vertical clearance, identical SI
+bounds, speed limits, STAR choices and objective. Discrete models omit capsule
+direction geometry and have no quadratic constraints. Full-interval numerical
+validation and witness-time refinement operate on metre coordinates.
+
+The SI CLI also accepts `--separation-mode`, `--shape`, `--horizon-minutes`,
+`--output-dir`, `--seed`, `--threads`, `--export-warm-start`, `--warm-start`,
+and `--fix-trajectory`. Existing `build_model` callers retain the original return
+format; the experiment driver requests additional arrival/fix context explicitly.
+SI JSON summaries identify the units and formulation, and warm starts validate
+metadata to prevent loading degree-based trajectories. See
+`SQUARE_EXPERIMENTS.md` for commands. Historical experiment reports are retained;
+new default output folders are under `square_experiments/si/`.

@@ -1,0 +1,113 @@
+{
+  "mode": "capsule",
+  "formulation": "si-unit-vector-v1",
+  "units": "metres_seconds",
+  "position_units": "m",
+  "time_units": "s",
+  "horizontal_separation_m": 152.4,
+  "vertical_separation_m": 30.48,
+  "shape": "square",
+  "flights": 10,
+  "steps": 210,
+  "horizon_minutes": 1045.0,
+  "dt": 300.0,
+  "weather": false,
+  "weather_scenario": null,
+  "seed": 0,
+  "threads": 4,
+  "build_seconds": 1.105910208018031,
+  "time_limit_seconds": 300.0,
+  "status": 2,
+  "solutions": 2,
+  "variables": 57258,
+  "binaries": 37569,
+  "quadratic_constraints": 9375,
+  "general_constraints": 37510,
+  "flight_ids": [
+    "AAL419_KCLTtoKDTW",
+    "ABX1488_KRFDtoKDTW",
+    "DAL1040_KAUStoKDTW",
+    "AAL1734_KDFWtoKDTW",
+    "AAL1436_KPHLtoKDTW",
+    "AAL1728_KPHXtoKDTW",
+    "AAL1456_KORDtoKDTW",
+    "AFR378_LFPGtoKDTW",
+    "AAL1358_KCLTtoKDTW",
+    "AAL1339_KDFWtoKDTW"
+  ],
+  "entry_indices": [
+    0,
+    46,
+    87,
+    158,
+    164,
+    168,
+    189,
+    201,
+    204,
+    204
+  ],
+  "epoch": "2023-12-22 01:08:57",
+  "warm_start": {
+    "source": "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_start_ablation/run_673df7c1/n10_warm/warm_starts/347af476e77553cf/start.json",
+    "shared_variables": 8540,
+    "fixed_positions": 0,
+    "auxiliary_variables": "Unspecified; Gurobi must complete the partial start",
+    "applied": true,
+    "generated": true,
+    "generation": {
+      "saved": true,
+      "status": 2,
+      "solutions": 3,
+      "time_limit_seconds": 60.0,
+      "build_seconds": 0.16551045898813754,
+      "solve_wall_seconds": 0.40947066695662215,
+      "cuts": 0,
+      "rounds": [
+        {
+          "iteration": 0,
+          "runtime": 0.40294718742370605,
+          "objective": 1484.4179978031518,
+          "gap": 0.0,
+          "conflicts": 0,
+          "minimum_normalized_clearance": 815.9429408321133
+        }
+      ],
+      "validation": {
+        "checked_intervals": 16,
+        "minimum_normalized_clearance": 815.9429408321133,
+        "conflicts": [],
+        "passed": true,
+        "tolerance": 1e-05
+      },
+      "objective": 1484.4179978031518
+    },
+    "preparation_seconds": 0.6172362919896841
+  },
+  "fixed_trajectory": false,
+  "solve_wall_seconds": 7.040965666004922,
+  "cuts": 0,
+  "rounds": [
+    {
+      "iteration": 0,
+      "runtime": 7.030418157577515,
+      "objective": 1484.4179978031518,
+      "gap": 0.0,
+      "conflicts": 0,
+      "minimum_normalized_clearance": 815.9429408321133
+    }
+  ],
+  "validation": {
+    "checked_intervals": 16,
+    "minimum_normalized_clearance": 815.9429408321133,
+    "conflicts": [],
+    "passed": true,
+    "tolerance": 1e-05
+  },
+  "objective": 1484.4179978031518,
+  "bound": 1484.4179978031518,
+  "gap": 0.0,
+  "constraint_violation": 1.9192475312016024e-08,
+  "bound_violation": 9.094947017729282e-13,
+  "integrality_violation": 0.0
+}

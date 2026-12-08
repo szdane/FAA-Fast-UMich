@@ -1,0 +1,103 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Sun Nov 15 21:42:10 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/capsule_n5_seed0/gurobi.log"
+Set parameter TimeLimit to value 5.9999999374966137e+01
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  5.9999999374966137e+01
+NonConvex  2
+Threads  4
+
+Optimize a model with 56446 rows, 56798 columns and 337971 nonzeros (Min)
+Model fingerprint: 0x63dc1a30
+Model has 2768 linear objective coefficients and an objective constant of 4.6133333333333769e+02
+Model has 23267 quadratic constraints
+Model has 12456 simple general constraints
+  2076 ABS, 10380 INDICATOR
+Model has 2548 function constraints treated as nonlinear
+  2548 POW
+Variable types: 17318 continuous, 39480 integer (39480 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+05]
+  QMatrix range    [1e+00, 2e+00]
+  QLMatrix range   [8e-02, 1e+05]
+  Objective range  [2e-04, 1e+00]
+  Bounds range     [1e+00, 1e+08]
+  RHS range        [4e-01, 3e+05]
+  QRHS range       [9e+04, 3e+05]
+  GenCon rhs range [1e-06, 1e-03]
+  GenCon coe range [1e+00, 1e+00]
+  NLCon coe range  [1e+00, 1e+00]
+
+Presolve added 11637 rows and 0 columns
+Presolve removed 0 rows and 2850 columns
+Presolve time: 1.08s
+Presolved: 146485 rows, 65796 columns, 684294 nonzeros
+Presolved model has 15408 bilinear constraint(s)
+Presolved model has 2548 nonlinear constraint(s)
+
+Solving non-convex MINLP to global optimality
+
+Variable types: 26617 continuous, 39179 integer (39179 binary)
+
+Deterministic concurrent LP optimizer: primal simplex, dual simplex, and barrier
+Showing barrier log only...
+
+Root barrier log...
+
+Ordering time: 3.30s
+
+Barrier statistics:
+ Dense cols : 17
+ AA' NZ     : 1.360e+07
+ Factor NZ  : 4.866e+07 (roughly 500 MB of memory)
+ Factor Ops : 2.885e+10 (less than 1 second per iteration)
+ Threads    : 2
+
+Barrier performed 0 iterations in 7.26 seconds (25.07 work units)
+Barrier solve interrupted - model solved by another algorithm
+
+Concurrent spin time: 2.90s (can be avoided by choosing Method=3)
+
+Solved with dual simplex
+
+Root relaxation: objective 3.901478e+01, 29343 iterations, 4.34 seconds (4.84 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   39.01478    0 5334          -   39.01478      -     -    7s
+     0     0   40.58807    0 5841          -   40.58807      -     -    9s
+     0     0   40.58807    0 5838          -   40.58807      -     -   10s
+     0     0   41.86654    0 5832          -   41.86654      -     -   11s
+     0     0   41.86654    0 5844          -   41.86654      -     -   12s
+     0     0   42.98252    0 5847          -   42.98252      -     -   13s
+     0     0   43.18593    0 5846          -   43.18593      -     -   13s
+     0     0   44.00731    0 5840          -   44.00731      -     -   29s
+     0     0   44.00787    0 5845          -   44.00787      -     -   38s
+     0     0   44.00787    0 5850          -   44.00787      -     -   47s
+     0     0   44.00787    0 5856          -   44.00787      -     -   62s
+
+Cutting planes:
+  Learned: 1
+  Gomory: 2
+  Cover: 11
+  Implied bound: 253
+  Clique: 3
+  MIR: 30
+  GUB cover: 3
+  RLT: 285
+  Relax-and-lift: 251
+
+Explored 1 nodes (45506 simplex iterations) in 65.05 seconds (40.60 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 0
+
+Time limit reached
+Best objective -, best bound 4.400787404624e+01, gap -

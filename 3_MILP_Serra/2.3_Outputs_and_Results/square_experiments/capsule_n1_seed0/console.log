@@ -1,0 +1,94 @@
+                 acId  entry_lat  ...      exit_alt         exit_rectime
+0  AAL1339_KDFWtoKDTW   40.52306  ...  16935.247072  2023-12-22 18:26:28
+
+[1 rows x 9 columns]
+                 acId  entry_lat  ...      exit_alt         exit_rectime
+0  AAL1339_KDFWtoKDTW   40.52306  ...  16935.247072  2023-12-22 18:26:28
+
+[1 rows x 9 columns]
+Reference start time (t=0): 2023-12-22 18:12:44 End time: 2023-12-22 18:26:28
+[['AAL1339_KDFWtoKDTW', 40.52306, -85.64, 29900.0, 0.0, 41.737257777814925, -84.17212215648293, 16935.247071787613, 824.0]]
+Successfully loaded 1 flights from entry_exit_points.csv
+Horizon: 800 minutes; 161 steps; separation shape: square
+Entry time indices for flights: [0]
+Set parameter Username
+Set parameter LicenseID to value 2876647
+Academic license - for non-commercial use only - expires 2027-10-20
+Set parameter NonConvex to value 2
+Set parameter Seed to value 0
+Set parameter Threads to value 4
+Set parameter TimeLimit to value 60
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/capsule_n1_seed0/gurobi.log"
+Set parameter TimeLimit to value 5.9999999541963916e+01
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  5.9999999541963916e+01
+NonConvex  2
+Threads  4
+
+Optimize a model with 1449 rows, 3221 columns and 3438 nonzeros (Min)
+Model fingerprint: 0xbdaf3ef0
+Model has 640 linear objective coefficients and an objective constant of 1.0666666666666687e+02
+Model has 960 quadratic constraints
+Model has 2880 simple general constraints
+  480 ABS, 2400 INDICATOR
+Variable types: 2086 continuous, 1135 integer (1135 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 3e+04]
+  QMatrix range    [1e+00, 1e+00]
+  QLMatrix range   [1e+00, 1e+05]
+  Objective range  [2e-04, 1e+00]
+  Bounds range     [1e+00, 1e+05]
+  RHS range        [4e-01, 3e+04]
+  QRHS range       [1e+05, 1e+05]
+  GenCon rhs range [1e-06, 1e-03]
+  GenCon coe range [1e+00, 1e+00]
+
+Presolve added 2766 rows and 0 columns
+Presolve removed 0 rows and 93 columns
+Presolve time: 0.04s
+Presolved: 7735 rows, 3769 columns, 21792 nonzeros
+Presolved model has 1280 bilinear constraint(s)
+
+Solving non-convex MIQCP to global optimality
+
+Variable types: 2639 continuous, 1130 integer (1130 binary)
+Found heuristic solution: objective 121.1806279
+
+Root relaxation: objective 6.428215e+00, 1652 iterations, 0.01 seconds (0.03 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    6.42822    0   21  121.18063    6.42822  94.7%     -    0s
+     0     0    6.80856    0   12  121.18063    6.80856  94.4%     -    0s
+     0     0    6.80856    0   12  121.18063    6.80856  94.4%     -    0s
+H    0     0                     111.4899628    6.80856  93.9%     -    0s
+     0     0    6.80856    0   12  111.48996    6.80856  93.9%     -    0s
+     0     0    6.80856    0   12  111.48996    6.80856  93.9%     -    0s
+     0     2    6.80856    0   12  111.48996    6.80856  93.9%     -    0s
+*  126   119              21       8.5628443    6.80856  20.5%  14.1    0s
+*  391   286              57       7.4752239    6.80856  8.92%  13.1    0s
+H  397   286                       6.8085572    6.80856  0.00%  13.2    0s
+
+Cutting planes:
+  Learned: 1
+  Gomory: 3
+  MIR: 7
+  RLT: 2
+  Relax-and-lift: 4
+
+Explored 463 nodes (7509 simplex iterations) in 0.73 seconds (1.34 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 5: 6.80856 7.47522 8.56284 ... 121.181
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 6.808557198256e+00, best bound 6.808557198256e+00, gap 0.0000%
+VALIDATION round=0 conflicts=0
+Obj: 6.80856
+Results saved to /Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/capsule_n1_seed0/solution.csv

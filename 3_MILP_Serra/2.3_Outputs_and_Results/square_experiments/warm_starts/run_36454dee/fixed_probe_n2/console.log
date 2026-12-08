@@ -1,0 +1,74 @@
+                 acId  entry_lat  ...      exit_alt         exit_rectime
+0  AAL1339_KDFWtoKDTW  40.523060  ...  16935.247072  2023-12-22 18:26:28
+1  AAL1358_KCLTtoKDTW  39.483779  ...  19135.938115  2023-12-22 18:29:29
+
+[2 rows x 9 columns]
+                 acId  entry_lat  ...      exit_alt         exit_rectime
+0  AAL1358_KCLTtoKDTW  39.483779  ...  19135.938115  2023-12-22 18:29:29
+1  AAL1339_KDFWtoKDTW  40.523060  ...  16935.247072  2023-12-22 18:26:28
+
+[2 rows x 9 columns]
+Reference start time (t=0): 2023-12-22 18:09:12 End time: 2023-12-22 18:29:29
+[['AAL1358_KCLTtoKDTW', 39.48377856415442, -82.11487060432266, 33000.0, 0.0, 41.67325559197591, -82.944942940868, 19135.938114592245, 1217.0], ['AAL1339_KDFWtoKDTW', 40.52306, -85.64, 29900.0, 212.0, 41.737257777814925, -84.17212215648293, 16935.247071787613, 1036.0]]
+Successfully loaded 2 flights from entry_exit_points.csv
+Horizon: 800 minutes; 161 steps; separation shape: square
+Entry time indices for flights: [0, 0]
+Set parameter Username
+Set parameter LicenseID to value 2876647
+Academic license - for non-commercial use only - expires 2027-10-20
+Set parameter NonConvex to value 2
+Set parameter Seed to value 0
+Set parameter Threads to value 4
+Set parameter TimeLimit to value 30
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/warm_starts/run_36454dee/fixed_probe_n2/gurobi.log"
+Set parameter TimeLimit to value 2.9999999332998414e+01
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  2.9999999332998414e+01
+NonConvex  2
+Threads  4
+
+Optimize a model with 10115 rows, 11733 columns and 48381 nonzeros (Min)
+Model fingerprint: 0x0ead1a22
+Model has 0 linear objective coefficients
+Model has 4321 quadratic constraints
+Model has 5760 simple general constraints
+  960 ABS, 4800 INDICATOR
+Model has 320 function constraints treated as nonlinear
+  320 POW
+Variable types: 5132 continuous, 6601 integer (6601 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+05]
+  QMatrix range    [1e+00, 2e+00]
+  QLMatrix range   [8e-02, 1e+05]
+  Objective range  [0e+00, 0e+00]
+  Bounds range     [1e+00, 1e+08]
+  RHS range        [4e-01, 3e+05]
+  QRHS range       [9e+04, 3e+05]
+  GenCon rhs range [1e-06, 1e-03]
+  GenCon coe range [1e+00, 1e+00]
+  NLCon coe range  [1e+00, 1e+00]
+
+Warning: Completing partial solution with 6251 unfixed non-continuous variables out of 6601
+User MIP start produced solution with objective 0 (0.05s)
+User MIP start produced solution with objective 0 (0.06s)
+User MIP start produced solution with objective 0 (0.06s)
+Loaded user MIP start with objective 0
+
+
+Explored 0 nodes (0 simplex iterations) in 0.06 seconds (0.05 work units)
+Thread count was 1 (of 16 available processors)
+
+Solution count 4: 0 0 0 0 
+
+Optimal solution found (tolerance 1.00e-04)
+Warning: max constraint violation (1.0000e-06) exceeds tolerance
+Warning: max general constraint violation (1.0000e-06) exceeds tolerance
+Best objective 0.000000000000e+00, best bound 0.000000000000e+00, gap 0.0000%
+VALIDATION round=0 conflicts=0
+Obj: 0
+Results saved to /Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/warm_starts/run_36454dee/fixed_probe_n2/solution.csv

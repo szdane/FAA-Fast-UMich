@@ -1,0 +1,64 @@
+
+Gurobi 13.0.3 (mac64[arm]) logging started Sun Nov 15 22:08:32 2026
+
+Set parameter LogFile to value "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/runs/run_78bc8b86/discrete-validation_n5_seed0/gurobi.log"
+Set parameter TimeLimit to value 5.9999999540974386e+01
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (mac64[arm] - Darwin 27.0.0 26A434)
+
+CPU model: Apple M3 Max
+Thread count: 16 physical cores, 16 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  5.9999999540974386e+01
+NonConvex  2
+Threads  4
+
+Optimize a model with 7984 rows, 16147 columns and 25586 nonzeros (Min)
+Model fingerprint: 0x13345ab1
+Model has 2768 linear objective coefficients and an objective constant of 4.6133333333333769e+02
+Model has 13210 simple general constraints
+  2076 ABS, 11134 INDICATOR
+Variable types: 6906 continuous, 9241 integer (9241 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 3e+04]
+  Objective range  [2e-04, 1e+00]
+  Bounds range     [1e+00, 1e+05]
+  RHS range        [4e-01, 3e+04]
+  GenCon rhs range [1e-06, 1e+02]
+  GenCon coe range [1e+00, 1e+00]
+
+Presolve added 11083 rows and 0 columns
+Presolve removed 0 rows and 2321 columns
+Presolve time: 0.20s
+Presolved: 19067 rows, 13826 columns, 61723 nonzeros
+Variable types: 4844 continuous, 8982 integer (8982 binary)
+Found heuristic solution: objective 496.9437255
+Found heuristic solution: objective 488.7454269
+
+Root relaxation: objective 3.447450e+01, 28041 iterations, 0.16 seconds (0.38 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   34.47450    0    5  488.74543   34.47450  92.9%     -    0s
+H    0     0                      37.0016228   34.47450  6.83%     -    0s
+*    0     0               0      35.7684015   35.76840  0.00%     -    0s
+
+Cutting planes:
+  Learned: 4
+  Gomory: 2
+  Cover: 8
+  Implied bound: 4
+  Clique: 2
+  MIR: 14
+  Relax-and-lift: 6
+
+Explored 1 nodes (29444 simplex iterations) in 0.60 seconds (1.36 work units)
+Thread count was 4 (of 16 available processors)
+
+Solution count 4: 35.7684 37.0016 488.745 496.944 
+
+Optimal solution found (tolerance 1.00e-04)
+Warning: max constraint violation (2.0000e-06) exceeds tolerance
+Warning: max general constraint violation (2.0000e-06) exceeds tolerance
+Best objective 3.576840150067e+01, best bound 3.576840150067e+01, gap 0.0000%

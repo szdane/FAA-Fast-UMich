@@ -1,0 +1,299 @@
+[
+  {
+    "flights": 2,
+    "stage": "discrete",
+    "summary": {
+      "mode": "discrete-validation",
+      "formulation": "si-unit-vector-v1",
+      "units": "metres_seconds",
+      "position_units": "m",
+      "time_units": "s",
+      "horizontal_separation_m": 152.4,
+      "vertical_separation_m": 30.48,
+      "shape": "square",
+      "flights": 2,
+      "steps": 161,
+      "horizon_minutes": 800.0,
+      "dt": 300.0,
+      "weather": false,
+      "seed": 0,
+      "threads": 4,
+      "build_seconds": 0.5601077500032261,
+      "time_limit_seconds": 60.0,
+      "status": 2,
+      "solutions": 1,
+      "variables": 4202,
+      "binaries": 1316,
+      "quadratic_constraints": 0,
+      "general_constraints": 2886,
+      "flight_ids": [
+        "AAL1358_KCLTtoKDTW",
+        "AAL1339_KDFWtoKDTW"
+      ],
+      "entry_indices": [
+        0,
+        0
+      ],
+      "epoch": "2023-12-22 18:09:12",
+      "warm_start": null,
+      "fixed_trajectory": false,
+      "solve_wall_seconds": 0.12808620900614187,
+      "cuts": 0,
+      "rounds": [
+        {
+          "iteration": 0,
+          "runtime": 0.12679600715637207,
+          "objective": 315.3970136249136,
+          "gap": 0.0,
+          "conflicts": 0,
+          "minimum_normalized_clearance": 792.8248528762196
+        }
+      ],
+      "validation": {
+        "checked_intervals": 5,
+        "minimum_normalized_clearance": 792.8248528762196,
+        "conflicts": [],
+        "passed": true,
+        "tolerance": 1e-05
+      },
+      "objective": 315.3970136249136,
+      "bound": 315.39701362491354,
+      "gap": 0.0,
+      "constraint_violation": 1.4551915228366852e-11,
+      "bound_violation": 1.4551915228366852e-11,
+      "integrality_violation": 0.0
+    }
+  },
+  {
+    "flights": 2,
+    "stage": "fixed_probe",
+    "summary": {
+      "mode": "capsule",
+      "formulation": "si-unit-vector-v1",
+      "units": "metres_seconds",
+      "position_units": "m",
+      "time_units": "s",
+      "horizontal_separation_m": 152.4,
+      "vertical_separation_m": 30.48,
+      "shape": "square",
+      "flights": 2,
+      "steps": 161,
+      "horizon_minutes": 800.0,
+      "dt": 300.0,
+      "weather": false,
+      "seed": 0,
+      "threads": 4,
+      "build_seconds": 0.6318111249711365,
+      "time_limit_seconds": 30.0,
+      "status": 2,
+      "solutions": 2,
+      "variables": 9968,
+      "binaries": 5162,
+      "quadratic_constraints": 1920,
+      "general_constraints": 6730,
+      "flight_ids": [
+        "AAL1358_KCLTtoKDTW",
+        "AAL1339_KDFWtoKDTW"
+      ],
+      "entry_indices": [
+        0,
+        0
+      ],
+      "epoch": "2023-12-22 18:09:12",
+      "warm_start": {
+        "source": "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_starts/run_92962f0a/validated_start_n2.json",
+        "shared_variables": 1316,
+        "fixed_positions": 966,
+        "auxiliary_variables": "Unspecified; Gurobi must complete the partial start"
+      },
+      "fixed_trajectory": true,
+      "solve_wall_seconds": 0.035246375016868114,
+      "cuts": 0,
+      "rounds": [
+        {
+          "iteration": 0,
+          "runtime": 0.033351898193359375,
+          "objective": 0.0,
+          "gap": 0.0,
+          "conflicts": 0,
+          "minimum_normalized_clearance": 792.8248528762196
+        }
+      ],
+      "validation": {
+        "checked_intervals": 5,
+        "minimum_normalized_clearance": 792.8248528762196,
+        "conflicts": [],
+        "passed": true,
+        "tolerance": 1e-05
+      },
+      "objective": 0.0,
+      "bound": 0.0,
+      "gap": 0.0,
+      "constraint_violation": 7.417265384681954e-07,
+      "bound_violation": 0.0,
+      "integrality_violation": 0.0
+    },
+    "start_evidence": {
+      "loaded": true,
+      "log_lines": [
+        "User MIP start produced solution with objective 0 (0.03s)",
+        "User MIP start produced solution with objective 0 (0.03s)",
+        "Loaded user MIP start with objective 0"
+      ],
+      "interpretation": "Gurobi loaded a completed user MIP start."
+    }
+  },
+  {
+    "flights": 2,
+    "stage": "warm_capsule",
+    "summary": {
+      "mode": "capsule",
+      "formulation": "si-unit-vector-v1",
+      "units": "metres_seconds",
+      "position_units": "m",
+      "time_units": "s",
+      "horizontal_separation_m": 152.4,
+      "vertical_separation_m": 30.48,
+      "shape": "square",
+      "flights": 2,
+      "steps": 161,
+      "horizon_minutes": 800.0,
+      "dt": 300.0,
+      "weather": false,
+      "seed": 0,
+      "threads": 4,
+      "build_seconds": 0.6067075830069371,
+      "time_limit_seconds": 600.0,
+      "status": 2,
+      "solutions": 2,
+      "variables": 9968,
+      "binaries": 5162,
+      "quadratic_constraints": 1920,
+      "general_constraints": 6730,
+      "flight_ids": [
+        "AAL1358_KCLTtoKDTW",
+        "AAL1339_KDFWtoKDTW"
+      ],
+      "entry_indices": [
+        0,
+        0
+      ],
+      "epoch": "2023-12-22 18:09:12",
+      "warm_start": {
+        "source": "/Users/serra.dane/Desktop/FAA-Fast-UMich/3_MILP_Serra/2.3_Outputs_and_Results/square_experiments/si/warm_starts/run_92962f0a/validated_start_n2.json",
+        "shared_variables": 1316,
+        "fixed_positions": 0,
+        "auxiliary_variables": "Unspecified; Gurobi must complete the partial start"
+      },
+      "fixed_trajectory": false,
+      "solve_wall_seconds": 1.0422979589784518,
+      "cuts": 0,
+      "rounds": [
+        {
+          "iteration": 0,
+          "runtime": 1.0404860973358154,
+          "objective": 315.3970136249136,
+          "gap": 0.0,
+          "conflicts": 0,
+          "minimum_normalized_clearance": 792.8248528762196
+        }
+      ],
+      "validation": {
+        "checked_intervals": 5,
+        "minimum_normalized_clearance": 792.8248528762196,
+        "conflicts": [],
+        "passed": true,
+        "tolerance": 1e-05
+      },
+      "objective": 315.3970136249136,
+      "bound": 315.3970136249136,
+      "gap": 0.0,
+      "constraint_violation": 7.417265384681954e-07,
+      "bound_violation": 0.0,
+      "integrality_violation": 0.0
+    },
+    "start_evidence": {
+      "loaded": true,
+      "log_lines": [
+        "User MIP start produced solution with objective 315.397 (0.03s)",
+        "User MIP start produced solution with objective 315.397 (0.03s)",
+        "Loaded user MIP start with objective 315.397"
+      ],
+      "interpretation": "Gurobi loaded a completed user MIP start."
+    }
+  },
+  {
+    "flights": 2,
+    "stage": "cold_capsule",
+    "summary": {
+      "mode": "capsule",
+      "formulation": "si-unit-vector-v1",
+      "units": "metres_seconds",
+      "position_units": "m",
+      "time_units": "s",
+      "horizontal_separation_m": 152.4,
+      "vertical_separation_m": 30.48,
+      "shape": "square",
+      "flights": 2,
+      "steps": 161,
+      "horizon_minutes": 800.0,
+      "dt": 300.0,
+      "weather": false,
+      "seed": 0,
+      "threads": 4,
+      "build_seconds": 0.6080512079643086,
+      "time_limit_seconds": 600.0,
+      "status": 9,
+      "solutions": 2,
+      "variables": 9968,
+      "binaries": 5162,
+      "quadratic_constraints": 1920,
+      "general_constraints": 6730,
+      "flight_ids": [
+        "AAL1358_KCLTtoKDTW",
+        "AAL1339_KDFWtoKDTW"
+      ],
+      "entry_indices": [
+        0,
+        0
+      ],
+      "epoch": "2023-12-22 18:09:12",
+      "warm_start": null,
+      "fixed_trajectory": false,
+      "solve_wall_seconds": 600.0077922500204,
+      "cuts": 0,
+      "rounds": [
+        {
+          "iteration": 0,
+          "runtime": 600.0061950683594,
+          "objective": 615.9479098636615,
+          "gap": 0.48794856095099676,
+          "conflicts": 1,
+          "minimum_normalized_clearance": 0.0
+        }
+      ],
+      "validation": {
+        "checked_intervals": 161,
+        "minimum_normalized_clearance": 0.0,
+        "conflicts": [
+          {
+            "i": 0,
+            "j": 1,
+            "k": 160,
+            "alpha": 1.0,
+            "normalized_clearance": 0.0,
+            "point_only": false
+          }
+        ],
+        "passed": false,
+        "tolerance": 1e-05
+      },
+      "objective": 615.9479098636615,
+      "bound": 315.3970136249136,
+      "gap": 0.48794856095099676,
+      "constraint_violation": 1.6880221664905548e-09,
+      "bound_violation": 0.0,
+      "integrality_violation": 0.0
+    }
+  }
+]

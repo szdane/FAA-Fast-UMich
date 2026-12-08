@@ -1,0 +1,20 @@
+{
+  "weather": false,
+  "time_limit_seconds": 60,
+  "horizon_minutes": 800,
+  "dt_seconds": 300,
+  "threads": 4,
+  "seeds": [
+    0
+  ],
+  "flight_counts": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "input": "3_MILP_Serra/2.1_MILP/2.1.1_Input_Data/entry_exit_points.csv",
+  "selection": "CSV prefix, then sort by entry time",
+  "gurobi": "13.0.3"
+}
