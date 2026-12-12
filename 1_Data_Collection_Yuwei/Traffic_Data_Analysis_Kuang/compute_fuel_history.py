@@ -179,9 +179,10 @@ def compute_flight(flight: Flight, model: FuelModel, initial_mass: float,
 
 
 def fuel_events(flight: Flight, history: FuelHistory) -> np.ndarray:
-    used = history.day_duration > 0
+    used = np.flatnonzero(history.day_duration > 0)
     end = np.minimum(flight.samples[used, 0], DAY_SECONDS)
-    begin = end - history.day_duration[used]
+    # Use the sample time itself: end - duration can miss it by roundoff and split one instant in two.
+    begin = np.maximum(flight.samples[used - 1, 0], 0)
     rate = history.flow[used]
     return np.column_stack((np.r_[begin, end], np.r_[rate, -rate]))
 
@@ -352,7 +353,7 @@ def compute_file(input_path: Path, output_dir: Path, day: date,
             "assumptions": [
                 "Every aircraft is B788 at 0.8 MTOW at its first recorded point.",
                 "Ground speed approximates TAS; no wind correction; ISA; clean configuration; acceleration=0.",
-                "All reported tracks are retained, including tracks outside the ARTCC contours.",
+                "All reported tracks are retained, including tracks outside the facility contours.",
                 "No time extrapolation; intervals >120 s or touching speeds outside [100,650] kt are excluded, not zero burn.",
                 "Below 100 kt the airborne model is inappropriate; no taxi fuel is invented.",
                 "Above the B788 ceiling, states are flagged what-if model extrapolations.",

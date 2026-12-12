@@ -3,6 +3,11 @@ r"""Convert a single NASA Sherlock facility/day IFF file to the legacy 47-column
 Run from the repository root with Python 3.9 or newer:
     python "1_Data_Collection_Yuwei\convert_iff_to_filtered_rows.py" INPUT.csv OUTPUT.csv
     python "1_Data_Collection_Yuwei\convert_iff_to_filtered_rows.py" INPUT.csv OUTPUT.csv --skip-missing-airports
+    python "1_Data_Collection_Yuwei\convert_iff_to_filtered_rows.py" INPUT.csv OUTPUT.csv --source C90 --skip-missing-airports
+
+TRACON files bundle several reporting facilities (the C90 file also holds CMI and
+FWA points). --source keeps only the type-3 points whose Source equals that
+facility, so one flight key may keep just the part reported by it.
 
 Type-2 headers supply Orig/Dest, joined to type-3 points by fltKey, not callsign.
 Flight-plan updates and geometry-estimated airports are not substituted for the
@@ -31,7 +36,7 @@ from decimal import Decimal, InvalidOperation
 import logging
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Iterator
+from typing import Iterator, Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
@@ -51,13 +56,15 @@ EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 LOGGER = logging.getLogger(__name__)
 
 
-def read_records(path: Path) -> Iterator[tuple[int, list[str]]]:
+def read_records(path: Path, source: Optional[str] = None) -> Iterator[tuple[int, list[str]]]:
     with path.open(newline="", encoding="utf-8-sig") as stream:
         reader = csv.reader(stream, strict=True)
         if next(reader, [])[:2] != ["1", "IFF"]:
             raise ValueError(f"{path} is not a raw IFF file (expected '1,IFF,...').")
         for row in reader:
             if not row or row[0] not in ("2", "3"):
+                continue
+            if row[0] == "3" and source is not None and len(row) > 5 and row[5] != source:
                 continue
             if (row[0] == "2" and len(row) < 12) or (
                 row[0] == "3" and len(row) not in (36, 45)
@@ -88,6 +95,7 @@ def convert_iff(
     *,
     timezone_name: str = "America/Detroit",
     skip_missing_airports: bool = False,
+    source: Optional[str] = None,
 ) -> tuple[int, int]:
     """Return (written points, skipped points); reject ambiguous flight metadata."""
     if input_path.resolve() == output_path.resolve():
@@ -99,7 +107,7 @@ def convert_iff(
     callsigns: dict[str, str] = {}
     track_counts: Counter[str] = Counter()
 
-    for line_number, row in read_records(input_path):
+    for line_number, row in read_records(input_path, source):
         key, acid = row[2], row[7]
         if row[0] == "2":
             metadata = (acid, row[10].strip(), row[11].strip())
@@ -113,7 +121,8 @@ def convert_iff(
             track_counts[key] += 1
 
     if not track_counts:
-        raise ValueError("The IFF file contains no type-3 track points.")
+        raise ValueError("The IFF file contains no type-3 track points"
+                         + (f" with Source {source!r}." if source is not None else "."))
     for key, acid in callsigns.items():
         if key in headers and headers[key][0] != acid:
             raise ValueError(f"Header/track callsign mismatch for fltKey {key}.")
@@ -141,7 +150,7 @@ def convert_iff(
         with temporary_output.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream, lineterminator="\n")
             writer.writerow(OUTPUT_COLUMNS)
-            for line_number, row in read_records(input_path):
+            for line_number, row in read_records(input_path, source):
                 if row[0] != "3" or row[2] in missing:
                     continue
                 _, departure, arrival = headers[row[2]]
@@ -170,12 +179,14 @@ def main() -> None:
                         help="Output IANA timezone (default: America/Detroit, including DST).")
     parser.add_argument("--skip-missing-airports", action="store_true",
                         help="Explicitly exclude flights with unknown header origin/destination.")
+    parser.add_argument("--source",
+                        help="Keep only track points reported by this facility, e.g. C90.")
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
     try:
         written, skipped = convert_iff(
             args.input, args.output, timezone_name=args.timezone,
-            skip_missing_airports=args.skip_missing_airports,
+            skip_missing_airports=args.skip_missing_airports, source=args.source,
         )
     except ZoneInfoNotFoundError:
         parser.exit(1, f"Error: timezone {args.timezone!r} is unavailable. Check its name "
