@@ -393,12 +393,11 @@ if m.status == GRB.OPTIMAL: # Only extract results if Gurobi found a valid optim
 
     # 3.2. Extract and save optimized trajectories
     # Primary columns: f{i}_x/y/z (metres). lat/lon/alt_ft also written for human readability.
-    import shutil
     isolated_output = os.environ.get("V162_OUTPUT_DIR")
-    output_dir = Path(isolated_output) if isolated_output else script_dir / "Output"
-    if output_dir.exists() and not isolated_output:
-        shutil.rmtree(output_dir)   # wipe previous run's outputs
+    output_dir = Path(isolated_output) if isolated_output else script_dir / "Output" / (
+        "v16.2_" + pd.Timestamp.now().strftime("%Y%m%d_%H%M%S_%f"))
     output_dir.mkdir(parents=True, exist_ok=False)
+    print(f"Saving results to {output_dir}")
 
     report_path = write_simulation_summary(output_dir, {
         "Script": Path(__file__).name,

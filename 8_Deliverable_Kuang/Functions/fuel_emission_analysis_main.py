@@ -342,6 +342,7 @@ def analyze_optimized_trajectory(df_wide, aircraft_list=None, final_times=None, 
             forbidden_region = TRACON_polygon,
             final_time       = final_time_sec,
             flight_id        = acId,
+            output_dir       = analysis_output_dir,
         )
         nlp_status       = cruise_flight.solver.stats()["return_status"]  # read status after solve
         nlp_range_m      = cruise_flight.range
