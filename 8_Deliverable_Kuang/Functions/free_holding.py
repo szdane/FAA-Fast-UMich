@@ -46,6 +46,38 @@ def racetrack_bounds(speed_mps, duration):
     return np.array([-radius, 0.0]), np.array([leg + radius, 2 * radius])
 
 
+HOLD_BOXES = ("racetrack", "square")
+
+
+def hold_box(scenario):
+    """Which hold envelope the scenario uses; older scenarios have no key and mean racetrack."""
+    name = scenario.get("hold_box", "racetrack")
+    if name not in HOLD_BOXES:
+        raise ValueError(f"Unknown hold_box {name!r}; expected one of {HOLD_BOXES}.")
+    return name
+
+
+def square_hold_bounds(speed_mps, duration):
+    """Square of half-width L around the anchor, L = racetrack length (leg + 2r).
+
+    No point of the lap is farther than L from any other point of it, so this
+    covers the lap whatever its heading, turn direction or where on it the
+    anchor sits. With these bounds add_separation keeps a passing aircraft
+    L + delta from a hold's anchor, and two holds' anchors 2L + delta apart.
+    """
+    lower, upper = racetrack_bounds(speed_mps, duration)
+    length = float(upper[0] - lower[0])
+    return np.array([-length, -length]), np.array([length, length])
+
+
+def hold_bounds_uv(scenario):
+    """Hold envelope in the weather (along/across route) frame."""
+    speed, dt = scenario["hold_speed_mps"], scenario["time_step_seconds"]
+    if hold_box(scenario) == "square":
+        return square_hold_bounds(speed, dt)
+    return racetrack_bounds(speed, dt)
+
+
 def weather_windows(scenario):
     """Per-cell shared-clock windows; older scenarios use one common window."""
     windows = scenario.get("weather_windows_s")
@@ -82,7 +114,9 @@ def weather_region_label(scenario, region, window):
 
 
 def hold_bounds_xy(scenario):
-    lower, upper = racetrack_bounds(scenario["hold_speed_mps"], scenario["time_step_seconds"])
+    lower, upper = hold_bounds_uv(scenario)
+    if hold_box(scenario) == "square":
+        return lower, upper  # covers every heading, so it is the same box in east/north
     corners = np.array([[lower[0], lower[1]], [lower[0], upper[1]],
                         [upper[0], lower[1]], [upper[0], upper[1]]]) @ np.asarray(scenario["basis"]).T
     return corners.min(axis=0), corners.max(axis=0)
@@ -158,8 +192,10 @@ def seed_geometric_start(model, time_limit, log_path, forced=(), feasibility_onl
         return initializer.Runtime
 
 
-def add_weather_interval(model, positions, selected, cells, origin, basis, speed_mps, duration, margin, name):
-    lower, upper = racetrack_bounds(speed_mps, duration)
+def add_weather_interval(model, positions, selected, cells, origin, basis, speed_mps, duration, margin, name,
+                         hold_bounds=None):
+    """hold_bounds: (lower, upper) hold envelope in the weather frame; default is the racetrack."""
+    lower, upper = hold_bounds if hold_bounds is not None else racetrack_bounds(speed_mps, duration)
     for cell_index, (low_u, low_v, high_u, high_v) in enumerate(cells):
         outside = model.addVars(4, vtype=gp.GRB.BINARY, name=f'{name}_{cell_index}_side')
         model.addConstr(outside.sum() == 1)
@@ -170,6 +206,37 @@ def add_weather_interval(model, positions, selected, cells, origin, basis, speed
             model.addConstr((outside[1] == 1) >> (along + lower[0] * selected >= high_u + margin))
             model.addConstr((outside[2] == 1) >> (across + upper[1] * selected <= low_v - margin))
             model.addConstr((outside[3] == 1) >> (across + lower[1] * selected >= high_v + margin))
+
+
+def cells_overlapping(frames, start, end, step_minutes):
+    """Every cell blocked in a weather snapshot that overlaps [start, end).
+
+    frames: [(naive UTC datetime, [(min_x, max_x, min_y, max_y), ...]), ...] in time
+    order, as cwam_milp.project_weather_frames returns them; a snapshot holds until
+    the next one, step_minutes later. Raises rather than allow a hold that the
+    weather does not cover.
+    """
+    step = pd.Timedelta(minutes=step_minutes)
+    if not frames or frames[0][0] > start or frames[-1][0] + step < end:
+        raise ValueError(f"CWAM weather does not cover {start} to {end} UTC.")
+    return sorted({cell for stamp, cells in frames if stamp < end and stamp + step > start for cell in cells})
+
+
+def add_hold_cell_clearance(model, anchor, selected, cells, lower, upper, margin, name):
+    """While selected is 1, the hold envelope anchor + [lower, upper] (east/north)
+    must sit at least margin west, east, south or north of each cell.
+
+    cells: (min_x, max_x, min_y, max_y) boxes in metres. Only the horizontal plane is
+    checked: CWAM blocks a cell at every altitude.
+    """
+    east, north = anchor
+    for index, (min_x, max_x, min_y, max_y) in enumerate(cells):
+        side = model.addVars(4, vtype=gp.GRB.BINARY, name=f"{name}_{index}_side")
+        model.addConstr(side.sum() >= selected, name=f"{name}_{index}_outside")
+        model.addConstr((side[0] == 1) >> (east + upper[0] <= min_x - margin))
+        model.addConstr((side[1] == 1) >> (east + lower[0] >= max_x + margin))
+        model.addConstr((side[2] == 1) >> (north + upper[1] <= min_y - margin))
+        model.addConstr((side[3] == 1) >> (north + lower[1] >= max_y + margin))
 
 
 def interior_hold_track(data, endpoint, scenario):

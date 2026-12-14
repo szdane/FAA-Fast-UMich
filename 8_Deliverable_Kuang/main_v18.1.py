@@ -15,6 +15,13 @@ Use --w3-window 300 700 --w3-match-w1-size for an earlier, larger W3:
 its center/orientation stay fixed while its dimensions match W1.
 Functions.holding_output writes v18-style results into a new timestamped folder
 under Output/v18_holding_comparison; existing results are never deleted.
+
+--hold-box square swaps the racetrack's fixed-heading envelope for a square of
+half-width L (racetrack length) that covers the lap at any heading: a passing
+aircraft stays L + delta from a hold's anchor, two holds' anchors 2L + delta apart.
+--weather-source cwam keeps holds out of CWAM's blocked cells instead of the
+synthetic regions. Transit legs then have no weather constraint (CWAM for legs
+lives in 5_Weather/cwam_milp.add_weather_constraints, not wired in here yet).
 """
 
 ################################
@@ -27,6 +34,7 @@ from copy import deepcopy                                                       
 import json                                                                                               # Write scenario files as JSON.
 import math                                                                                               # Check that numbers are finite.
 import os                                                                                                 # Read the CPU count and set environment values.
+import sys                                                                                                # Find the shared CWAM module in 5_Weather.
 import numpy as np                                                                                        # Do array and geometry calculations.
 import pandas as pd                                                                                       # Handle tables and timestamps.
 from pathlib import Path                                                                                  # Build file and folder paths.
@@ -39,6 +47,7 @@ from Functions.utilities import (                                               
 )                                                                                                         # Finish the utility imports.
 from Functions.free_holding import (                                                                      # Import holding, weather, and separation helpers.
     add_hold_interval, add_weather_interval, add_separation, seed_geometric_start, active_weather_cells,  # Hold, weather, separation, starting-route, and weather-timing helpers.
+    HOLD_BOXES, hold_bounds_uv, hold_bounds_xy, cells_overlapping, add_hold_cell_clearance,               # Hold-envelope choice and CWAM hold-vs-weather helpers.
 )                                                                                                         # Finish the holding imports.
 from Functions.holding_output import write_case_output, write_comparison_output                           # Import the result writers.
 
@@ -55,9 +64,21 @@ parser.add_argument("--w3-window", type=float, nargs=2, metavar=("START", "END")
 parser.add_argument("--w3-match-w1-size", action="store_true",                                                        # Optional flag to give W3 the size of W1.
                     help="Give W3 W1's width and height without moving its center.")                                
 parser.add_argument("--output-dir", type=Path)                                                                        # Optional folder for the results.
+parser.add_argument("--hold-box", choices=HOLD_BOXES, default="racetrack",                                            # Hold envelope used for separation and weather.
+                    help="racetrack: fixed-heading lap (default); square: half-width L, any heading.")
+parser.add_argument("--weather-source", choices=("synthetic", "cwam"), default="synthetic",                           # Which weather the model avoids.
+                    help="synthetic: W1-W3 boxes for legs and holds (default); cwam: CWAM cells for holds only.")
+parser.add_argument("--reuse-weather", action="store_true",                                                           # Reuse saved CWAM output instead of running CWAM.
+                    help="With --weather-source cwam: load matching saved CWAM CSVs; no downloads.")
 
 ## 0.2. Parse and validate command-line options
 args = parser.parse_args()                                                               # Read the options given on the command line.
+if args.weather_source == "cwam" and args.weather_regions is not None:                   # Region count only shapes synthetic weather;
+    parser.error("--weather-regions needs --weather-source synthetic.")                  # reject it rather than ignore it.
+if args.weather_source == "cwam" and (args.w3_window or args.w3_match_w1_size):          # W3 options only shape synthetic weather too.
+    parser.error("W3 options need --weather-source synthetic.")                          # Stop with a clear error message.
+if args.reuse_weather and args.weather_source != "cwam":                                 # Saved weather is CWAM output.
+    parser.error("--reuse-weather requires --weather-source cwam.")                      # Stop with a clear error message.
 if args.weather_regions is None:                                                         # Fill in the weather-region count if it was not given.
     args.weather_regions = 3 if args.flight_count >= 3 else 1                            # Use 3 for three or more flights, otherwise 1.
 if not math.isfinite(args.time_limit) or args.time_limit <= 0:                           # Reject a non-finite or non-positive time limit.
@@ -92,6 +113,11 @@ HOLD_COST_FACTOR = args.holding_cost_factor                                     
 WEATHER_WINDOWS_S = [(400.0, 800.0), (800.0, 1200.0), (1000.0, 1500.0)][:args.weather_regions]  # Active time window (s) for each weather region.
 if args.w3_window is not None:                                                                  # Apply a custom W3 window if one was given.
     WEATHER_WINDOWS_S[2] = tuple(args.w3_window)                                                # Replace W3's default window.
+CWAM_AIRPORT, CWAM_STEP_MINUTES = "DTW", 5                                                      # CWAM airport and snapshot spacing (minutes).
+CWAM_OPTIONS = {                                                                                # Same CWAM settings as 3_MILP_Serra's milp_multiple_Debug_SI.py.
+    "radius_km": 300, "cell_size_km": 16,                                                       # Weather radius around DTW and grid cell size.
+    "mask_probability_threshold": 0.6, "missing_data_policy": "infeasible",                     # Blocking threshold; treat missing data as blocked.
+}                                                                                               # Finish the CWAM settings.
 
 # Cost parameters
 w_time      = 1.0   # Time cost weight (per active step × dt)
@@ -194,7 +220,8 @@ scenario = {                                                                    
     "script": Path(__file__).name, "aircraft": aircraft, "acType": FUEL_AIRCRAFT,                                     # Script name, flight records, and aircraft type.
     "mass_fraction": FUEL_MASS_FRACTION, "entry_utc": GRID_EPOCH_UTC.isoformat(),                                     # Mass fraction and shared clock start (UTC).
     "time_step_seconds": TIMESTEP_DT, "horizon_intervals": N_steps - 1,                                               # Step length and number of intervals.
-    "weather_enabled": True, "weather_windows_s": WEATHER_WINDOWS_S,                                                  # Weather switch and per-region time windows.
+    "weather_enabled": args.weather_source == "synthetic", "weather_windows_s": WEATHER_WINDOWS_S,                    # Synthetic-weather switch and per-region time windows.
+    "weather_source": args.weather_source, "hold_box": args.hold_box,                                                 # Weather the model avoids, and the hold envelope.
     "weather_start_s": min(start for start, _ in WEATHER_WINDOWS_S),                                                  # Earliest weather start time.
     "weather_end_s": max(end for _, end in WEATHER_WINDOWS_S),                                                        # Latest weather end time.
     "weather_boxes_uv_m": weather_boxes, "origin_xy_m": weather_origin.tolist(),                                      # Weather boxes and their reference origin.
@@ -208,6 +235,21 @@ scenario = {                                                                    
     "star_candidates": star_fixes_xyz,                                                                                # All STAR fixes the solver may choose.
     "timing": "Local grid per flight, with exact shared-clock entry offsets.",                                        # Note how each flight's clock is defined.
 }                                                                                                                     # Finish the scenario settings.
+
+## 1.6b. Load CWAM weather for holds
+cwam_frames = []                                                                                                     # CWAM snapshots as east/north boxes; empty with synthetic weather.
+if args.weather_source == "cwam":                                                                                    # Only load CWAM when it is the weather source.
+    sys.path.insert(0, str(script_dir.parent / "5_Weather"))                                                         # 5_Weather is not a package; cwam_milp lives there.
+    from cwam_milp import load_weather_frames, project_weather_frames, utc_naive                                     # Shared CWAM loader, also used by the SI model.
+    from Functions.utilities import _latlon_to_xy                                                                    # The model's own east/north projection.
+    weather_start_utc = utc_naive(GRID_EPOCH_UTC.to_pydatetime())                                                    # First entry, as naive UTC.
+    cwam_frames = project_weather_frames(                                                                            # Turn each blocked lat/lon cell into an east/north box
+        load_weather_frames(weather_start_utc, utc_naive(_epoch_end_utc.to_pydatetime()),                            # around CWAM snapshots from first entry to the latest horizon end,
+                            apt_code=CWAM_AIRPORT, step_minutes=CWAM_STEP_MINUTES,                                   # for DTW every CWAM_STEP_MINUTES,
+                            cwam_options=CWAM_OPTIONS, reuse_existing=args.reuse_weather),                           # with these settings, optionally from saved output.
+        lambda lat, lon: _latlon_to_xy(lat, lon, DTW_LAT0, DTW_LON0), origin=(DTW_LAT0, DTW_LON0))                   # Projection about DTW, as for flights and STARs.
+    scenario.update(cwam_airport=CWAM_AIRPORT, cwam_step_minutes=CWAM_STEP_MINUTES,                                  # Record the CWAM settings
+                    cwam_options=CWAM_OPTIONS, cwam_snapshots=len(cwam_frames))                                      # and how many snapshots were used.
 
 ## 1.7. Prepare output directory and save scenario
 output_dir = args.output_dir or script_dir / "Output" / "v18_holding_comparison" / (         # Use the given output folder, or a new timestamped one.
@@ -235,6 +277,8 @@ print(f"Shared UTC epoch: {GRID_EPOCH_UTC.strftime('%Y-%m-%d %H:%M:%S')} UTC (fi
 print(f"Grid step size  : {int(TIMESTEP_DT)}s  ({TIMESTEP_DT / 60:.0f} min per step)")                                  # Print the step length.
 print(f"Time steps      : {N_steps} per flight; k=0 is each flight's own entry. Latest horizon end: {_epoch_end_utc}")  # Print the step count and horizon end.
 print(f"max_entry_k={max_entry_k}, horizon={N_STEPS_HORIZON} extra steps...\n")                                         # Print the latest entry step and horizon length.
+print(f"Hold envelope   : {args.hold_box}; weather: {args.weather_source}"                                              # Print the hold envelope and weather source,
+      + (" (holds only; transit legs have no weather constraint)\n" if args.weather_source == "cwam" else "\n"))        # and say that CWAM does not cover legs yet.
 
 
 ########################
@@ -499,7 +543,19 @@ for i, flight in flights.iterrows():                                            
             add_weather_interval(                                                        # Keep this interval clear of the region.
                 m, [(f_x[i][j], f_y[i][j]) for j in (k - 1, k)], hold[i, k],             # Model, interval end points, and hold flag.
                 [bounds], weather_origin, weather_basis, HOLD_SPEED_MPS,                 # Region box, weather axes, and holding speed.
-                TIMESTEP_DT, scenario["clearance_m"], f"weather_{i}_{k}_w{region + 1}")  # Duration, clearance, and constraint name.
+                TIMESTEP_DT, scenario["clearance_m"], f"weather_{i}_{k}_w{region + 1}",  # Duration, clearance, and constraint name,
+                hold_bounds=hold_bounds_uv(scenario))                                    # and the chosen hold envelope.
+
+## 2.5.9. Keep holds out of CWAM weather
+if args.weather_source == "cwam":                                                                              # Only with CWAM as the weather source.
+    for i, flight in flights.iterrows():                                                                       # Visit each flight.
+        for k in range(1, N_steps):                                                                            # Visit each interval (a hold flies k-1 -> k).
+            start = weather_start_utc + pd.Timedelta(seconds=flight.entry_epoch_s + (k - 1) * TIMESTEP_DT)     # Interval start, UTC.
+            add_hold_cell_clearance(                                                                           # While holding, keep the hold envelope
+                m, (f_x[i][k - 1], f_y[i][k - 1]), hold[i, k],                                                 # around the anchor (waypoint k-1)
+                cells_overlapping(cwam_frames, start, start + pd.Timedelta(seconds=TIMESTEP_DT),               # out of every cell blocked during the interval,
+                                  CWAM_STEP_MINUTES),                                                          # using each snapshot until the next one,
+                *hold_bounds_xy(scenario), scenario["clearance_m"], f"cwam_hold_{i}_{k}")                      # with the weather clearance.
 
 #print("Constraints created...")
 

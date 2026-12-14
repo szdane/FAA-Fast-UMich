@@ -47,6 +47,7 @@ and then separately decide where to hold.
 | [Functions/holding_output.py](Functions/holding_output.py) | Extract results, validate them, and produce tables/plots/animation | What saved results mean |
 | [Functions/utilities.py](Functions/utilities.py) | Load/project flight and STAR data and select a traffic cluster | Input preparation |
 | [test_v181.py](test_v181.py) | Regression tests of the model and reporting | Concrete examples of expected behavior |
+| [test_v181_holding.py](test_v181_holding.py) | Tests of the square hold box and CWAM hold-vs-weather rules | What `--hold-box` and `--weather-source cwam` guarantee |
 
 The main script is procedural: its setup and solve code run at module level.
 It is intended to be executed as a script, not casually imported. The tests
@@ -71,6 +72,9 @@ Source: [main script, setup and argument parsing](main_v18.1.py#L41).
 | `--time-limit` | 1200 seconds per full OFF/ON solve by default; initialization and output generation take additional time. |
 | Target MIP gap | 1%; this is a stopping target, not a promise that the solver reaches it before the time limit. |
 | `--holding-cost-factor` | Default 1.0. Scales holding time/distance/fuel costs in the objective only. |
+| `--hold-box` | `racetrack` (default) or `square`. The hold envelope used by separation and weather; see section 7. |
+| `--weather-source` | `synthetic` (default): the W1-W3 boxes constrain legs and holds. `cwam`: CWAM's blocked cells constrain **holds only**; legs get no weather constraint, and `--weather-regions`/W3 options are rejected. |
+| `--reuse-weather` | With `--weather-source cwam`: read matching saved CWAM output from `5_Weather/output` instead of running CWAM. Fails if it is missing. |
 
 The six IDs are DAL1120, DAL1655, EDV5018, EDV5043, EDV5455, and NKS1449,
 with their origin/destination suffixes in the code.
@@ -219,6 +223,28 @@ solver selects a different STAR.
 `--w3-match-w1-size` makes W3 as wide and tall as W1 without moving its center.
 Both options require three weather regions.
 
+### CWAM weather for holds (`--weather-source cwam`)
+
+Source: [main script, sections 1.6b and 2.5.9](main_v18.1.py) and
+[add_hold_cell_clearance](Functions/free_holding.py).
+
+The constructed regions are switched off and real CWAM weather is used instead,
+for **holds only**:
+
+1. `5_Weather/cwam_milp.load_weather_frames` loads CWAM's blocked cells every
+   5 minutes, from the first entry to the latest horizon end. A cell blocked at
+   any flight level is blocked at every altitude.
+2. `project_weather_frames` encloses each lat/lon cell in an east/north box,
+   using the same projection about DTW as the flights.
+3. For every interval a hold could fly, every cell blocked in any snapshot that
+   overlaps the interval must lie outside the hold envelope (the `--hold-box`
+   choice) by `clearance_m` (1 km). Missing snapshots raise an error rather than
+   allow the hold.
+
+Transit legs are **not** kept out of CWAM cells in this mode yet.
+`cwam_milp.add_weather_constraints` already does that for the SI model in
+`3_MILP_Serra`, and is the piece to wire in for legs.
+
 ### Any positive overlap activates protection for the whole interval
 
 Source: [active_weather_cells](Functions/free_holding.py#L52).
@@ -280,6 +306,22 @@ Source: [add_separation](Functions/free_holding.py#L88), called from the
 Because transit positions are linear in time, a common separating direction at
 both ends protects the intervening straight motion too. Holding uses a
 conservative enclosing box.
+
+### Choosing the hold envelope: racetrack or square
+
+Source: [hold_bounds_uv and hold_bounds_xy](Functions/free_holding.py).
+
+| `--hold-box` | Envelope around a hold's anchor | Safe when |
+|---|---|---|
+| `racetrack` | The lap's rectangle, pointing along W1's route axis for every aircraft, enlarged to an east/north box | the aircraft flies exactly that lap: that heading, that side of the anchor |
+| `square` | A square of half-width L = leg + 2r (about 17.7 km at 210 kt and 400 s) | always: no point of the lap is farther than L from any other, whatever the heading |
+
+With `square`, the separation rule above becomes the single and double
+holding boxes of `3_MILP_Serra/.../main_v15_holding.py`: an aircraft passing a
+hold stays L + 500 ft from the anchor, and two aircraft holding at the same
+time keep their anchors 2L + 500 ft apart, unless they are 100 ft apart
+vertically. The price is a larger protected area: 4-10x the racetrack box,
+depending on the route angle.
 
 The configured thresholds are **500 ft horizontally** and **100 ft vertically**.
 These are this experiment's settings, not a claim of operational FAA approval.
@@ -493,7 +535,11 @@ python .\main_v18.1.py
 python .\main_v18.1.py --flight-count 1 --weather-regions 1 --time-limit 60
 python .\main_v18.1.py --flight-count 3 --weather-regions 3 --holding-cost-factor 0.5 --time-limit 1200
 python .\main_v18.1.py --flight-count 3 --weather-regions 3 --w3-window 300 700 --w3-match-w1-size --holding-cost-factor 0.5 --time-limit 1200
+python .\main_v18.1.py --flight-count 3 --hold-box square --weather-source cwam --time-limit 1200
 ```
+
+`--weather-source cwam` runs CWAM (`5_Weather/cwam_weather.py`) for the flights'
+time window, which downloads radar data, unless `--reuse-weather` finds saved output.
 
 ### Tests that illustrate the implementation
 
@@ -507,6 +553,9 @@ python .\main_v18.1.py --flight-count 3 --weather-regions 3 --w3-window 300 700 
 | Does holding consume fuel and produce the expected files? | [Holding fuel and output](test_v181.py#L256) |
 | Does weather reject a crossing transit segment? | [Weather crossing](test_v181.py#L277) |
 | Are existing output directories protected? | [Output protection](test_v181.py#L293) |
+| Does the square cover the lap at every heading? | [Square coverage](test_v181_holding.py) `test_square_covers_the_lap_at_any_heading_from_any_anchor_point` |
+| Does the square give L + delta and 2L + delta? | [Square separation](test_v181_holding.py) `SquareSeparation` |
+| Do holds stay out of CWAM cells, and does missing weather fail? | [CWAM holds](test_v181_holding.py) `CwamHoldWeather` |
 
 In short, v18.1 optimizes transit routes and optional fixed-duration holding
 circuits together, then compares holding OFF and ON under the same weather.
