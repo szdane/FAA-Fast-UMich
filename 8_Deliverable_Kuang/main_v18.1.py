@@ -16,9 +16,11 @@ its center/orientation stay fixed while its dimensions match W1.
 Functions.holding_output writes v18-style results into a new timestamped folder
 under Output/v18_holding_comparison; existing results are never deleted.
 
---hold-box square swaps the racetrack's fixed-heading envelope for a square of
-half-width L (racetrack length) that covers the lap at any heading: a passing
-aircraft stays L + delta from a hold's anchor, two holds' anchors 2L + delta apart.
+Holds are protected by the box around FAA holding pattern HOLDING_PATTERN's basic
+area (Order 8260.3G, Table 16-6-1), anchored at the holding fix (waypoint k-1).
+Every hold is assumed entered from the east: inbound due west, right turns, so the
+area lies north of the inbound course. A passing aircraft stays delta from the box,
+two holds' boxes stay delta apart (why delta: Functions/free_holding.faa_hold_bounds).
 --weather-source cwam keeps holds out of CWAM's blocked cells instead of the
 synthetic regions. Transit legs then have no weather constraint (CWAM for legs
 lives in 5_Weather/cwam_milp.add_weather_constraints, not wired in here yet).
@@ -47,7 +49,7 @@ from Functions.utilities import (                                               
 )                                                                                                         # Finish the utility imports.
 from Functions.free_holding import (                                                                      # Import holding, weather, and separation helpers.
     add_hold_interval, add_weather_interval, add_separation, seed_geometric_start, active_weather_cells,  # Hold, weather, separation, starting-route, and weather-timing helpers.
-    HOLD_BOXES, hold_bounds_uv, hold_bounds_xy, cells_overlapping, add_hold_cell_clearance,               # Hold-envelope choice and CWAM hold-vs-weather helpers.
+    hold_bounds_uv, hold_bounds_xy, cells_overlapping, add_hold_cell_clearance,                           # Hold-envelope and CWAM hold-vs-weather helpers.
 )                                                                                                         # Finish the holding imports.
 from Functions.holding_output import write_case_output, write_comparison_output                           # Import the result writers.
 
@@ -64,8 +66,6 @@ parser.add_argument("--w3-window", type=float, nargs=2, metavar=("START", "END")
 parser.add_argument("--w3-match-w1-size", action="store_true",                                                        # Optional flag to give W3 the size of W1.
                     help="Give W3 W1's width and height without moving its center.")                                
 parser.add_argument("--output-dir", type=Path)                                                                        # Optional folder for the results.
-parser.add_argument("--hold-box", choices=HOLD_BOXES, default="racetrack",                                            # Hold envelope used for separation and weather.
-                    help="racetrack: fixed-heading lap (default); square: half-width L, any heading.")
 parser.add_argument("--weather-source", choices=("synthetic", "cwam"), default="synthetic",                           # Which weather the model avoids.
                     help="synthetic: W1-W3 boxes for legs and holds (default); cwam: CWAM cells for holds only.")
 parser.add_argument("--reuse-weather", action="store_true",                                                           # Reuse saved CWAM output instead of running CWAM.
@@ -109,6 +109,7 @@ N_STEPS_HORIZON = 6                                                             
 TIME_LIMIT = args.time_limit                                                                    # Preserve the copied 1200-second default.
 MIP_GAP = 0.01                                                                                  # Accept a solution within a 1% gap.
 HOLD_SPEED_MPS = 210.0 * NM2M / 3600.0                                                          # Holding speed: 210 kt converted to m/s.
+HOLDING_PATTERN = 16                                                                            # FAA holding pattern whose basic area protects each hold.
 HOLD_COST_FACTOR = args.holding_cost_factor                                                     # Multiplier for holding costs in the objective.
 WEATHER_WINDOWS_S = [(400.0, 800.0), (800.0, 1200.0), (1000.0, 1500.0)][:args.weather_regions]  # Active time window (s) for each weather region.
 if args.w3_window is not None:                                                                  # Apply a custom W3 window if one was given.
@@ -221,7 +222,7 @@ scenario = {                                                                    
     "mass_fraction": FUEL_MASS_FRACTION, "entry_utc": GRID_EPOCH_UTC.isoformat(),                                     # Mass fraction and shared clock start (UTC).
     "time_step_seconds": TIMESTEP_DT, "horizon_intervals": N_steps - 1,                                               # Step length and number of intervals.
     "weather_enabled": args.weather_source == "synthetic", "weather_windows_s": WEATHER_WINDOWS_S,                    # Synthetic-weather switch and per-region time windows.
-    "weather_source": args.weather_source, "hold_box": args.hold_box,                                                 # Weather the model avoids, and the hold envelope.
+    "weather_source": args.weather_source, "holding_pattern": HOLDING_PATTERN,                                        # Weather the model avoids, and the FAA hold pattern.
     "weather_start_s": min(start for start, _ in WEATHER_WINDOWS_S),                                                  # Earliest weather start time.
     "weather_end_s": max(end for _, end in WEATHER_WINDOWS_S),                                                        # Latest weather end time.
     "weather_boxes_uv_m": weather_boxes, "origin_xy_m": weather_origin.tolist(),                                      # Weather boxes and their reference origin.
@@ -277,7 +278,7 @@ print(f"Shared UTC epoch: {GRID_EPOCH_UTC.strftime('%Y-%m-%d %H:%M:%S')} UTC (fi
 print(f"Grid step size  : {int(TIMESTEP_DT)}s  ({TIMESTEP_DT / 60:.0f} min per step)")                                  # Print the step length.
 print(f"Time steps      : {N_steps} per flight; k=0 is each flight's own entry. Latest horizon end: {_epoch_end_utc}")  # Print the step count and horizon end.
 print(f"max_entry_k={max_entry_k}, horizon={N_STEPS_HORIZON} extra steps...\n")                                         # Print the latest entry step and horizon length.
-print(f"Hold envelope   : {args.hold_box}; weather: {args.weather_source}"                                              # Print the hold envelope and weather source,
+print(f"Hold envelope   : FAA pattern {HOLDING_PATTERN}, entered from the east; weather: {args.weather_source}"       # Print the hold envelope and weather source,
       + (" (holds only; transit legs have no weather constraint)\n" if args.weather_source == "cwam" else "\n"))        # and say that CWAM does not cover legs yet.
 
 
@@ -544,7 +545,7 @@ for i, flight in flights.iterrows():                                            
                 m, [(f_x[i][j], f_y[i][j]) for j in (k - 1, k)], hold[i, k],             # Model, interval end points, and hold flag.
                 [bounds], weather_origin, weather_basis, HOLD_SPEED_MPS,                 # Region box, weather axes, and holding speed.
                 TIMESTEP_DT, scenario["clearance_m"], f"weather_{i}_{k}_w{region + 1}",  # Duration, clearance, and constraint name,
-                hold_bounds=hold_bounds_uv(scenario))                                    # and the chosen hold envelope.
+                hold_bounds=hold_bounds_uv(scenario))                                    # and the FAA hold box.
 
 ## 2.5.9. Keep holds out of CWAM weather
 if args.weather_source == "cwam":                                                                              # Only with CWAM as the weather source.

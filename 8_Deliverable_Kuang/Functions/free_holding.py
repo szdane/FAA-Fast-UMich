@@ -46,36 +46,56 @@ def racetrack_bounds(speed_mps, duration):
     return np.array([-radius, 0.0]), np.array([leg + radius, 2 * radius])
 
 
-HOLD_BOXES = ("racetrack", "square")
+NM_TO_M = 1852.0
+
+# Basic holding area sizes, in NM, from FAA Order 8260.3G, Table 16-6-1 (page 16-18).
+# Points as in its Figure 16-6-1 (right-hand pattern): L is the holding fix; A-L-M-G
+# is the inbound course line, with A past the fix and G at the far outbound end;
+# E is the area's farthest point on the holding side, I on the other side.
+# To support another pattern, copy its row from the table.
+HOLDING_PATTERNS_NM = {
+    16: {"A-L": 11.1, "L-M": 9.9, "M-G": 13.7, "L-I": 8.2, "M-E": 12.8},
+}
 
 
-def hold_box(scenario):
-    """Which hold envelope the scenario uses; older scenarios have no key and mean racetrack."""
-    name = scenario.get("hold_box", "racetrack")
-    if name not in HOLD_BOXES:
-        raise ValueError(f"Unknown hold_box {name!r}; expected one of {HOLD_BOXES}.")
-    return name
+def faa_hold_bounds(pattern):
+    """Box around a pattern's basic holding area, east/north metres from the fix.
 
+    Assumes every hold is entered from the east: inbound course due west, right
+    turns, so the holding side is north. The four segments bound the area tightly:
+    rebuilding Figure 16-6-1's arcs for pattern 16, they cross the box by under
+    0.01 NM, which is rounding in the table.
 
-def square_hold_bounds(speed_mps, duration):
-    """Square of half-width L around the anchor, L = racetrack length (leg + 2r).
-
-    No point of the lap is farther than L from any other point of it, so this
-    covers the lap whatever its heading, turn direction or where on it the
-    anchor sits. With these bounds add_separation keeps a passing aircraft
-    L + delta from a hold's anchor, and two holds' anchors 2L + delta apart.
+    add_separation still adds delta outside this box (one hold: a passing aircraft
+    stays delta from the box; two holds: the boxes stay delta apart). The basic
+    area is the worst case the order designs for: 25 deg of bank instead of 30,
+    winds up to 120 kt, navigation and fix-reaction tolerances, and every entry
+    type (8260.3G 16-1-2 to 16-1-4). An aircraft at those limits can reach the
+    area's edge, and the order leaves no margin inside it. The 2 NM secondary
+    area around it is for obstacle clearance only (16-2-1.b).
     """
-    lower, upper = racetrack_bounds(speed_mps, duration)
-    length = float(upper[0] - lower[0])
-    return np.array([-length, -length]), np.array([length, length])
+    size = HOLDING_PATTERNS_NM[pattern]
+    lower = -np.array([size["A-L"], size["L-I"]])
+    upper = np.array([size["L-M"] + size["M-G"], size["M-E"]])
+    return lower * NM_TO_M, upper * NM_TO_M
+
+
+def rotated_bounds(lower, upper, rotation):
+    """Smallest axis-aligned box around box [lower, upper] after rotation (row vectors)."""
+    corners = np.array([[lower[0], lower[1]], [lower[0], upper[1]],
+                        [upper[0], lower[1]], [upper[0], upper[1]]]) @ rotation
+    return corners.min(axis=0), corners.max(axis=0)
 
 
 def hold_bounds_uv(scenario):
-    """Hold envelope in the weather (along/across route) frame."""
-    speed, dt = scenario["hold_speed_mps"], scenario["time_step_seconds"]
-    if hold_box(scenario) == "square":
-        return square_hold_bounds(speed, dt)
-    return racetrack_bounds(speed, dt)
+    """Hold envelope in the weather (along/across route) frame.
+
+    A scenario with "holding_pattern" uses that FAA pattern's box; others
+    (v18.2-v18.5) keep the racetrack.
+    """
+    if "holding_pattern" in scenario:
+        return rotated_bounds(*faa_hold_bounds(scenario["holding_pattern"]), np.asarray(scenario["basis"]))
+    return racetrack_bounds(scenario["hold_speed_mps"], scenario["time_step_seconds"])
 
 
 def weather_windows(scenario):
@@ -114,12 +134,11 @@ def weather_region_label(scenario, region, window):
 
 
 def hold_bounds_xy(scenario):
-    lower, upper = hold_bounds_uv(scenario)
-    if hold_box(scenario) == "square":
-        return lower, upper  # covers every heading, so it is the same box in east/north
-    corners = np.array([[lower[0], lower[1]], [lower[0], upper[1]],
-                        [upper[0], lower[1]], [upper[0], upper[1]]]) @ np.asarray(scenario["basis"]).T
-    return corners.min(axis=0), corners.max(axis=0)
+    """Hold envelope in east/north; see hold_bounds_uv for which one."""
+    if "holding_pattern" in scenario:
+        return faa_hold_bounds(scenario["holding_pattern"])
+    racetrack = racetrack_bounds(scenario["hold_speed_mps"], scenario["time_step_seconds"])
+    return rotated_bounds(*racetrack, np.asarray(scenario["basis"]).T)
 
 
 def overlapping_intervals(first, second, scenario):
