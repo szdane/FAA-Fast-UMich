@@ -47,7 +47,7 @@ and then separately decide where to hold.
 | [Functions/holding_output.py](Functions/holding_output.py) | Extract results, validate them, and produce tables/plots/animation | What saved results mean |
 | [Functions/utilities.py](Functions/utilities.py) | Load/project flight and STAR data and select a traffic cluster | Input preparation |
 | [test_v181.py](test_v181.py) | Regression tests of the model and reporting | Concrete examples of expected behavior |
-| [test_v181_holding.py](test_v181_holding.py) | Tests of the square hold box and CWAM hold-vs-weather rules | What `--hold-box` and `--weather-source cwam` guarantee |
+| [test_v181_holding.py](test_v181_holding.py) | Tests of the FAA hold box and CWAM hold-vs-weather rules | What the hold box and `--weather-source cwam` guarantee |
 
 The main script is procedural: its setup and solve code run at module level.
 It is intended to be executed as a script, not casually imported. The tests
@@ -72,7 +72,7 @@ Source: [main script, setup and argument parsing](main_v18.1.py#L41).
 | `--time-limit` | 1200 seconds per full OFF/ON solve by default; initialization and output generation take additional time. |
 | Target MIP gap | 1%; this is a stopping target, not a promise that the solver reaches it before the time limit. |
 | `--holding-cost-factor` | Default 1.0. Scales holding time/distance/fuel costs in the objective only. |
-| `--hold-box` | `racetrack` (default) or `square`. The hold envelope used by separation and weather; see section 7. |
+| Hold envelope | The box around FAA holding pattern 16's basic area (`HOLDING_PATTERN`), used by separation and weather; see section 7. |
 | `--weather-source` | `synthetic` (default): the W1-W3 boxes constrain legs and holds. `cwam`: CWAM's blocked cells constrain **holds only**; legs get no weather constraint, and `--weather-regions`/W3 options are rejected. |
 | `--reuse-weather` | With `--weather-source cwam`: read matching saved CWAM output from `5_Weather/output` instead of running CWAM. Fails if it is missing. |
 
@@ -237,8 +237,8 @@ for **holds only**:
 2. `project_weather_frames` encloses each lat/lon cell in an east/north box,
    using the same projection about DTW as the flights.
 3. For every interval a hold could fly, every cell blocked in any snapshot that
-   overlaps the interval must lie outside the hold envelope (the `--hold-box`
-   choice) by `clearance_m` (1 km). Missing snapshots raise an error rather than
+   overlaps the interval must lie outside the hold box (section 7) by
+   `clearance_m` (1 km). Missing snapshots raise an error rather than
    allow the hold.
 
 Transit legs are **not** kept out of CWAM cells in this mode yet.
@@ -281,7 +281,9 @@ Source: [main script, weather constraint calls](main_v18.1.py#L485).
 [add_weather_interval](Functions/free_holding.py#L134) makes both endpoints stay on
 one common side of each active rectangle, with 1000 meters of clearance.
 That also keeps the straight segment between them outside. If holding is selected,
-the inequalities include the racetrack's bounding area, not just its anchor.
+the inequalities include the hold box (section 7), not just its anchor. The
+weather rectangles are aligned with W1's route axis, so the hold box is first
+enlarged to the smallest box aligned with that axis.
 
 This is conservative: an interval cannot use the obstacle area for its
 weather-free fraction if another part of that interval overlaps active weather.
@@ -307,21 +309,33 @@ Because transit positions are linear in time, a common separating direction at
 both ends protects the intervening straight motion too. Holding uses a
 conservative enclosing box.
 
-### Choosing the hold envelope: racetrack or square
+### The hold envelope: FAA holding pattern 16
 
-Source: [hold_bounds_uv and hold_bounds_xy](Functions/free_holding.py).
+Source: [HOLDING_PATTERNS_NM and faa_hold_bounds](Functions/free_holding.py).
 
-| `--hold-box` | Envelope around a hold's anchor | Safe when |
-|---|---|---|
-| `racetrack` | The lap's rectangle, pointing along W1's route axis for every aircraft, enlarged to an east/north box | the aircraft flies exactly that lap: that heading, that side of the anchor |
-| `square` | A square of half-width L = leg + 2r (about 17.7 km at 210 kt and 400 s) | always: no point of the lap is farther than L from any other, whatever the heading |
+Each hold is protected by the box around the basic holding area of FAA
+holding pattern 16 (Order 8260.3G, Table 16-6-1 and Figure 16-6-1), with the
+holding fix at the hold's anchor (waypoint k-1). Every hold is **assumed** to be
+entered from the east: inbound course due west, right turns, so the holding
+side is north. The box is fixed to compass directions for every aircraft.
 
-With `square`, the separation rule above becomes the single and double
-holding boxes of `3_MILP_Serra/.../main_v15_holding.py`: an aircraft passing a
-hold stays L + 500 ft from the anchor, and two aircraft holding at the same
-time keep their anchors 2L + 500 ft apart, unless they are 100 ft apart
-vertically. The price is a larger protected area: 4-10x the racetrack box,
-depending on the route angle.
+| Side of the fix | Segment | NM | km |
+|---|---|---|---|
+| West | A-L | 11.1 | 20.6 |
+| East | L-M + M-G | 23.6 | 43.7 |
+| North | M-E | 12.8 | 23.7 |
+| South | L-I | 8.2 | 15.2 |
+
+An aircraft passing a hold stays 500 ft (delta) outside the box, and two
+aircraft holding at the same time keep their boxes 500 ft apart, unless they
+are 100 ft apart vertically. Delta is kept because the basic area is the
+worst-case envelope the FAA designs for, so an aircraft can reach its edge;
+the reasons are in `faa_hold_bounds`'s docstring. The 400 s lap the model flies
+(about 17.7 x 6.9 km) fits well inside the box.
+
+To use another pattern, copy its row from Table 16-6-1 into
+`HOLDING_PATTERNS_NM` and set `HOLDING_PATTERN` in the main script. Versions
+v18.2-v18.5 do not set a pattern and keep the older racetrack box.
 
 The configured thresholds are **500 ft horizontally** and **100 ft vertically**.
 These are this experiment's settings, not a claim of operational FAA approval.
@@ -535,7 +549,7 @@ python .\main_v18.1.py
 python .\main_v18.1.py --flight-count 1 --weather-regions 1 --time-limit 60
 python .\main_v18.1.py --flight-count 3 --weather-regions 3 --holding-cost-factor 0.5 --time-limit 1200
 python .\main_v18.1.py --flight-count 3 --weather-regions 3 --w3-window 300 700 --w3-match-w1-size --holding-cost-factor 0.5 --time-limit 1200
-python .\main_v18.1.py --flight-count 3 --hold-box square --weather-source cwam --time-limit 1200
+python .\main_v18.1.py --flight-count 3 --weather-source cwam --time-limit 1200
 ```
 
 `--weather-source cwam` runs CWAM (`5_Weather/cwam_weather.py`) for the flights'
@@ -553,8 +567,8 @@ time window, which downloads radar data, unless `--reuse-weather` finds saved ou
 | Does holding consume fuel and produce the expected files? | [Holding fuel and output](test_v181.py#L256) |
 | Does weather reject a crossing transit segment? | [Weather crossing](test_v181.py#L277) |
 | Are existing output directories protected? | [Output protection](test_v181.py#L293) |
-| Does the square cover the lap at every heading? | [Square coverage](test_v181_holding.py) `test_square_covers_the_lap_at_any_heading_from_any_anchor_point` |
-| Does the square give L + delta and 2L + delta? | [Square separation](test_v181_holding.py) `SquareSeparation` |
+| Does the box tightly cover Figure 16-6-1's area? | [FAA hold box](test_v181_holding.py) `FaaHoldBox` |
+| Do passing aircraft and other holds stay delta from the box? | [FAA separation](test_v181_holding.py) `FaaSeparation` |
 | Do holds stay out of CWAM cells, and does missing weather fail? | [CWAM holds](test_v181_holding.py) `CwamHoldWeather` |
 
 In short, v18.1 optimizes transit routes and optional fixed-duration holding
